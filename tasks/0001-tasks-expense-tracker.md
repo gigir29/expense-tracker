@@ -1,0 +1,316 @@
+# Lista de Tareas: Expense Tracker Application
+
+**PRD Relacionado:** 0001-prd-expense-tracker.md  
+**Fecha de Inicio:** 6 de Octubre, 2025  
+**Estado:** En Progreso
+
+---
+
+## Tareas
+
+### T1: Configuración Inicial del Proyecto
+- [x] T1.1: Crear estructura de directorios del proyecto según PRD
+- [x] T1.2: Inicializar repositorio Git y crear .gitignore
+- [x] T1.3: Crear archivo README.md con instrucciones de setup
+- [x] T1.4: Crear archivo .env.example con todas las variables de entorno necesarias
+
+### T2: Configuración Backend Base
+- [ ] T2.1: Crear requirements.txt con todas las dependencias (FastAPI, SQLAlchemy, etc.)
+- [ ] T2.2: Configurar estructura de la aplicación FastAPI (app/main.py)
+- [ ] T2.3: Crear módulo de configuración (app/core/config.py) con Pydantic Settings
+- [ ] T2.4: Configurar conexión a base de datos (app/core/database.py) con SQLAlchemy async
+- [ ] T2.5: Configurar CORS y middleware de seguridad
+- [ ] T2.6: Configurar logging básico
+
+### T3: Modelos de Base de Datos
+- [ ] T3.1: Crear modelo User (app/models/user.py)
+- [ ] T3.2: Crear modelo Category (app/models/category.py)
+- [ ] T3.3: Crear modelo Expense (app/models/expense.py)
+- [ ] T3.4: Crear modelo PasswordResetToken (app/models/password_reset_token.py)
+- [ ] T3.5: Crear modelo EmailVerificationToken (app/models/email_verification_token.py)
+- [ ] T3.6: Configurar Alembic para migraciones
+- [ ] T3.7: Crear migración inicial con todas las tablas
+- [ ] T3.8: Crear seed data con categorías predefinidas
+
+### T4: Schemas Pydantic
+- [ ] T4.1: Crear schemas para User (registro, login, respuesta, actualización)
+- [ ] T4.2: Crear schemas para Category (creación, respuesta, actualización)
+- [ ] T4.3: Crear schemas para Expense (creación, respuesta, actualización, filtros)
+- [ ] T4.4: Crear schemas para tokens y autenticación
+- [ ] T4.5: Crear schemas para reportes y estadísticas
+
+### T5: Autenticación y Seguridad
+- [ ] T5.1: Implementar utilidades de hash de contraseña con bcrypt (app/core/security.py)
+- [ ] T5.2: Implementar creación y validación de JWT tokens (access y refresh)
+- [ ] T5.3: Crear dependencia para obtener usuario actual (app/api/dependencies.py)
+- [ ] T5.4: Implementar validación de contraseña fuerte
+- [ ] T5.5: Crear sistema de generación de tokens para email y reset
+
+### T6: CRUD Operations
+- [ ] T6.1: Crear CRUD para usuarios (app/crud/user.py)
+- [ ] T6.2: Crear CRUD para categorías (app/crud/category.py)
+- [ ] T6.3: Crear CRUD para gastos con soft-delete (app/crud/expense.py)
+- [ ] T6.4: Crear CRUD para tokens de verificación y reset
+
+### T7: Servicio de Email
+- [ ] T7.1: Configurar cliente SMTP asíncrono (app/services/email.py)
+- [ ] T7.2: Crear templates de email para verificación
+- [ ] T7.3: Crear templates de email para reset de contraseña
+- [ ] T7.4: Implementar envío de emails en background
+
+### T8: API Endpoints - Autenticación
+- [ ] T8.1: POST /api/auth/register - Registro de usuario
+- [ ] T8.2: POST /api/auth/login - Login y generación de tokens
+- [ ] T8.3: POST /api/auth/refresh - Refresh de access token
+- [ ] T8.4: POST /api/auth/verify-email - Verificación de email
+- [ ] T8.5: POST /api/auth/forgot-password - Solicitar reset de contraseña
+- [ ] T8.6: POST /api/auth/reset-password - Resetear contraseña
+- [ ] T8.7: GET /api/auth/me - Obtener usuario actual
+- [ ] T8.8: PUT /api/auth/me - Actualizar perfil de usuario
+
+### T9: API Endpoints - Categorías
+- [ ] T9.1: GET /api/categories - Listar categorías (sistema + usuario)
+- [ ] T9.2: POST /api/categories - Crear categoría personalizada
+- [ ] T9.3: GET /api/categories/{id} - Obtener categoría específica
+- [ ] T9.4: PUT /api/categories/{id} - Actualizar categoría personalizada
+- [ ] T9.5: DELETE /api/categories/{id} - Eliminar categoría personalizada
+
+### T10: API Endpoints - Gastos
+- [ ] T10.1: POST /api/expenses - Crear nuevo gasto
+- [ ] T10.2: GET /api/expenses - Listar gastos con paginación y filtros
+- [ ] T10.3: GET /api/expenses/{id} - Obtener gasto específico
+- [ ] T10.4: PUT /api/expenses/{id} - Actualizar gasto
+- [ ] T10.5: DELETE /api/expenses/{id} - Soft-delete de gasto
+- [ ] T10.6: Implementar filtros avanzados (fecha, categoría, monto, método de pago)
+- [ ] T10.7: Implementar validaciones de negocio
+
+### T11: API Endpoints - Reportes y Estadísticas
+- [ ] T11.1: GET /api/reports/monthly - Reporte mensual con desglose
+- [ ] T11.2: GET /api/reports/comparison - Comparación entre meses
+- [ ] T11.3: GET /api/reports/statistics - Estadísticas generales
+- [ ] T11.4: GET /api/reports/by-category - Análisis por categoría
+- [ ] T11.5: Implementar lógica de cálculo de porcentajes y tendencias
+- [ ] T11.6: Optimizar queries con agregaciones eficientes
+
+### T12: API Endpoints - Exportación
+- [ ] T12.1: GET /api/exports/csv - Exportar gastos a CSV
+- [ ] T12.2: GET /api/exports/pdf - Exportar reporte a PDF
+- [ ] T12.3: Implementar generación de CSV con filtros
+- [ ] T12.4: Implementar generación de PDF con gráficos (usar ReportLab o WeasyPrint)
+
+### T13: Rate Limiting y Redis
+- [ ] T13.1: Configurar cliente Redis (app/core/redis.py)
+- [ ] T13.2: Implementar middleware de rate limiting
+- [ ] T13.3: Implementar caché para categorías
+- [ ] T13.4: Implementar caché para reportes mensuales
+
+### T14: Pruebas Backend - Configuración
+- [ ] T14.1: Configurar pytest y pytest-asyncio
+- [ ] T14.2: Crear fixtures para database de prueba (SQLite)
+- [ ] T14.3: Crear fixtures para usuarios de prueba
+- [ ] T14.4: Configurar pytest-cov para cobertura
+
+### T15: Pruebas Backend - Autenticación
+- [ ] T15.1: Tests para registro de usuario
+- [ ] T15.2: Tests para login y generación de tokens
+- [ ] T15.3: Tests para refresh token
+- [ ] T15.4: Tests para verificación de email
+- [ ] T15.5: Tests para forgot/reset password
+- [ ] T15.6: Tests para validación de contraseña fuerte
+
+### T16: Pruebas Backend - Gastos
+- [ ] T16.1: Tests para crear gasto
+- [ ] T16.2: Tests para listar gastos con filtros
+- [ ] T16.3: Tests para actualizar gasto
+- [ ] T16.4: Tests para eliminar gasto (soft-delete)
+- [ ] T16.5: Tests para validaciones de negocio
+- [ ] T16.6: Tests para permisos (usuario solo ve sus gastos)
+
+### T17: Pruebas Backend - Reportes
+- [ ] T17.1: Tests para reporte mensual
+- [ ] T17.2: Tests para comparación de meses
+- [ ] T17.3: Tests para estadísticas
+- [ ] T17.4: Tests para cálculos de porcentajes y promedios
+
+### T18: Pruebas Backend - Categorías y Exportación
+- [ ] T18.1: Tests para CRUD de categorías
+- [ ] T18.2: Tests para exportación CSV
+- [ ] T18.3: Tests para exportación PDF
+- [ ] T18.4: Verificar cobertura mínima de 80%
+
+### T19: Documentación API
+- [ ] T19.1: Configurar Swagger UI en /docs
+- [ ] T19.2: Agregar descripciones detalladas a todos los endpoints
+- [ ] T19.3: Agregar ejemplos de request/response
+- [ ] T19.4: Documentar códigos de error y respuestas
+
+### T20: Frontend - Configuración Inicial
+- [ ] T20.1: Crear proyecto React con Vite (o Create React App)
+- [ ] T20.2: Instalar dependencias (React Router, Axios, Chart.js, TailwindCSS)
+- [ ] T20.3: Configurar estructura de carpetas (components, pages, services, utils)
+- [ ] T20.4: Configurar TailwindCSS para estilos
+- [ ] T20.5: Crear componentes base (Button, Input, Card, Modal)
+
+### T21: Frontend - Servicio API y Auth
+- [ ] T21.1: Crear servicio de API con Axios (src/services/api.js)
+- [ ] T21.2: Implementar interceptores para tokens JWT
+- [ ] T21.3: Crear servicio de autenticación (src/services/auth.js)
+- [ ] T21.4: Implementar manejo de tokens en localStorage
+- [ ] T21.5: Crear context de autenticación (AuthContext)
+- [ ] T21.6: Crear ProtectedRoute component
+
+### T22: Frontend - Páginas de Autenticación
+- [ ] T22.1: Crear página de Login (src/pages/Login.jsx)
+- [ ] T22.2: Crear página de Registro (src/pages/Register.jsx)
+- [ ] T22.3: Crear página de Verificación de Email
+- [ ] T22.4: Crear página de Forgot Password
+- [ ] T22.5: Crear página de Reset Password
+- [ ] T22.6: Implementar validación de formularios en tiempo real
+- [ ] T22.7: Implementar manejo de errores y mensajes de éxito
+
+### T23: Frontend - Dashboard
+- [ ] T23.1: Crear página de Dashboard (src/pages/Dashboard.jsx)
+- [ ] T23.2: Crear componente de resumen de estadísticas
+- [ ] T23.3: Crear componente de gastos recientes
+- [ ] T23.4: Crear gráfico de gastos por categoría (pie chart)
+- [ ] T23.5: Crear gráfico de tendencia mensual (line chart)
+- [ ] T23.6: Implementar carga de datos desde API
+
+### T24: Frontend - Gestión de Gastos
+- [ ] T24.1: Crear página de lista de gastos (src/pages/Expenses.jsx)
+- [ ] T24.2: Crear componente de tabla de gastos con paginación
+- [ ] T24.3: Crear componente de filtros (fecha, categoría, monto)
+- [ ] T24.4: Crear modal/página para agregar gasto
+- [ ] T24.5: Crear modal/página para editar gasto
+- [ ] T24.6: Implementar confirmación de eliminación
+- [ ] T24.7: Implementar búsqueda y filtrado en tiempo real
+
+### T25: Frontend - Reportes
+- [ ] T25.1: Crear página de Reportes (src/pages/Reports.jsx)
+- [ ] T25.2: Crear sección de reporte mensual
+- [ ] T25.3: Crear sección de comparación entre meses
+- [ ] T25.4: Crear filtros personalizados de reportes
+- [ ] T25.5: Implementar visualizaciones con Chart.js
+- [ ] T25.6: Crear botones de exportación (CSV, PDF)
+- [ ] T25.7: Implementar descarga de archivos
+
+### T26: Frontend - Categorías
+- [ ] T26.1: Crear página de gestión de categorías (src/pages/Categories.jsx)
+- [ ] T26.2: Crear componente de lista de categorías
+- [ ] T26.3: Crear modal para agregar categoría personalizada
+- [ ] T26.4: Crear modal para editar categoría
+- [ ] T26.5: Implementar selector de color para categorías
+- [ ] T26.6: Diferenciar visualmente categorías sistema vs personalizadas
+
+### T27: Frontend - Perfil de Usuario
+- [ ] T27.1: Crear página de perfil (src/pages/Profile.jsx)
+- [ ] T27.2: Crear formulario de actualización de datos
+- [ ] T27.3: Implementar cambio de configuraciones (moneda, timezone)
+- [ ] T27.4: Mostrar información de la cuenta
+
+### T28: Frontend - UX y Polish
+- [ ] T28.1: Implementar loading states en todas las páginas
+- [ ] T28.2: Implementar manejo de errores global con toast/notifications
+- [ ] T28.3: Agregar animaciones y transiciones suaves
+- [ ] T28.4: Optimizar responsive design para móviles
+- [ ] T28.5: Implementar skeleton loaders
+- [ ] T28.6: Agregar feedback visual para todas las acciones
+
+### T29: Docker - Backend
+- [ ] T29.1: Crear Dockerfile para backend
+- [ ] T29.2: Optimizar imagen con multi-stage build
+- [ ] T29.3: Configurar health check
+- [ ] T29.4: Crear script de entrypoint para migraciones
+
+### T30: Docker - Frontend
+- [ ] T30.1: Crear Dockerfile para frontend (development)
+- [ ] T30.2: Crear Dockerfile.prod para producción con Nginx
+- [ ] T30.3: Configurar Nginx para SPA routing
+- [ ] T30.4: Optimizar build de producción
+
+### T31: Docker Compose
+- [ ] T31.1: Crear docker-compose.yml con todos los servicios
+- [ ] T31.2: Configurar servicio de PostgreSQL con volumen persistente
+- [ ] T31.3: Configurar servicio de Redis
+- [ ] T31.4: Configurar redes entre servicios
+- [ ] T31.5: Crear docker-compose.prod.yml para producción
+- [ ] T31.6: Documentar comandos de Docker en README
+
+### T32: Variables de Entorno y Configuración
+- [ ] T32.1: Completar .env.example con todas las variables
+- [ ] T32.2: Documentar cada variable de entorno
+- [ ] T32.3: Crear script de setup para desarrollo
+- [ ] T32.4: Validar configuración al inicio de la aplicación
+
+### T33: Testing End-to-End
+- [ ] T33.1: Verificar flujo completo de registro y login
+- [ ] T33.2: Verificar flujo de crear, editar y eliminar gastos
+- [ ] T33.3: Verificar generación de reportes
+- [ ] T33.4: Verificar exportación de datos
+- [ ] T33.5: Verificar funcionamiento en Docker
+
+### T34: Documentación Final
+- [ ] T34.1: Completar README con instrucciones detalladas de instalación
+- [ ] T34.2: Agregar ejemplos de uso de la API
+- [ ] T34.3: Documentar arquitectura del proyecto
+- [ ] T34.4: Crear guía de contribución
+- [ ] T34.5: Documentar variables de entorno
+- [ ] T34.6: Agregar screenshots de la aplicación
+
+### T35: Optimización y Mejoras
+- [ ] T35.1: Revisar y optimizar queries de base de datos
+- [ ] T35.2: Implementar índices necesarios
+- [ ] T35.3: Optimizar bundle size del frontend
+- [ ] T35.4: Implementar lazy loading de componentes
+- [ ] T35.5: Verificar métricas de rendimiento (< 200ms API)
+- [ ] T35.6: Ejecutar linters y formatters (black, flake8, eslint)
+
+---
+
+## Relevant Files
+
+### Backend
+- `backend/requirements.txt` - Dependencias de Python
+- `backend/app/main.py` - Aplicación principal FastAPI
+- `backend/app/core/config.py` - Configuración de la aplicación
+- `backend/app/core/database.py` - Setup de SQLAlchemy
+- `backend/app/core/security.py` - Utilidades de seguridad y JWT
+- `backend/app/core/redis.py` - Cliente Redis para caché
+- `backend/app/models/user.py` - Modelo de usuario
+- `backend/app/models/expense.py` - Modelo de gasto
+- `backend/app/models/category.py` - Modelo de categoría
+- `backend/app/schemas/` - Schemas Pydantic para validación
+- `backend/app/crud/` - Operaciones CRUD
+- `backend/app/api/endpoints/` - Endpoints de la API
+- `backend/app/api/dependencies.py` - Dependencias comunes
+- `backend/app/services/email.py` - Servicio de envío de emails
+- `backend/tests/` - Suite de pruebas
+- `backend/alembic/` - Migraciones de base de datos
+- `backend/Dockerfile` - Imagen Docker del backend
+
+### Frontend
+- `frontend/package.json` - Dependencias de Node.js
+- `frontend/src/App.jsx` - Componente principal
+- `frontend/src/pages/` - Páginas de la aplicación
+- `frontend/src/components/` - Componentes reutilizables
+- `frontend/src/services/api.js` - Cliente API
+- `frontend/src/services/auth.js` - Servicio de autenticación
+- `frontend/src/context/AuthContext.jsx` - Context de autenticación
+- `frontend/tailwind.config.js` - Configuración de Tailwind
+- `frontend/Dockerfile` - Imagen Docker del frontend
+
+### Infraestructura
+- `docker-compose.yml` - Orquestación de servicios
+- `docker-compose.prod.yml` - Configuración de producción
+- `env.example` - Template de variables de entorno (COMPLETADO)
+- `README.md` - Documentación principal del proyecto (COMPLETADO)
+- `.gitignore` - Archivos ignorados por Git (COMPLETADO)
+
+---
+
+**Notas:**
+- Cada subtarea debe ser completada y marcada antes de proceder a la siguiente
+- Solicitar aprobación del usuario después de cada subtarea
+- Cuando todas las subtareas de una tarea principal estén completas, ejecutar pruebas, limpiar y hacer commit
+- Mantener esta lista actualizada a medida que se descubren nuevas tareas
+
