@@ -8,19 +8,19 @@
 
 ## Tareas
 
-### T1: Configuración Inicial del Proyecto
+### T1: Configuración Inicial del Proyecto ✅
 - [x] T1.1: Crear estructura de directorios del proyecto según PRD
 - [x] T1.2: Inicializar repositorio Git y crear .gitignore
 - [x] T1.3: Crear archivo README.md con instrucciones de setup
 - [x] T1.4: Crear archivo .env.example con todas las variables de entorno necesarias
 
-### T2: Configuración Backend Base
-- [ ] T2.1: Crear requirements.txt con todas las dependencias (FastAPI, SQLAlchemy, etc.)
-- [ ] T2.2: Configurar estructura de la aplicación FastAPI (app/main.py)
-- [ ] T2.3: Crear módulo de configuración (app/core/config.py) con Pydantic Settings
-- [ ] T2.4: Configurar conexión a base de datos (app/core/database.py) con SQLAlchemy async
-- [ ] T2.5: Configurar CORS y middleware de seguridad
-- [ ] T2.6: Configurar logging básico
+### T2: Configuración Backend Base ✅
+- [x] T2.1: Crear requirements.txt con todas las dependencias (FastAPI, SQLAlchemy, etc.)
+- [x] T2.2: Configurar estructura de la aplicación FastAPI (app/main.py)
+- [x] T2.3: Crear módulo de configuración (app/core/config.py) con Pydantic Settings
+- [x] T2.4: Configurar conexión a base de datos (app/core/database.py) con SQLAlchemy async
+- [x] T2.5: Configurar CORS y middleware de seguridad
+- [x] T2.6: Configurar logging básico
 
 ### T3: Modelos de Base de Datos
 - [ ] T3.1: Crear modelo User (app/models/user.py)
@@ -270,10 +270,17 @@
 ## Relevant Files
 
 ### Backend
-- `backend/requirements.txt` - Dependencias de Python
-- `backend/app/main.py` - Aplicación principal FastAPI
-- `backend/app/core/config.py` - Configuración de la aplicación
-- `backend/app/core/database.py` - Setup de SQLAlchemy
+- `backend/requirements.txt` - Dependencias de Python (COMPLETADO)
+- `backend/app/__init__.py` - Package principal (COMPLETADO)
+- `backend/app/main.py` - Aplicación principal FastAPI (COMPLETADO)
+- `backend/app/api/__init__.py` - Package API (COMPLETADO)
+- `backend/app/core/__init__.py` - Package core (COMPLETADO)
+- `backend/app/models/__init__.py` - Package models (COMPLETADO)
+- `backend/app/schemas/__init__.py` - Package schemas (COMPLETADO)
+- `backend/app/crud/__init__.py` - Package CRUD (COMPLETADO)
+- `backend/app/services/__init__.py` - Package services (COMPLETADO)
+- `backend/app/core/config.py` - Configuración de la aplicación (COMPLETADO)
+- `backend/app/core/database.py` - Setup de SQLAlchemy (COMPLETADO)
 - `backend/app/core/security.py` - Utilidades de seguridad y JWT
 - `backend/app/core/redis.py` - Cliente Redis para caché
 - `backend/app/models/user.py` - Modelo de usuario
