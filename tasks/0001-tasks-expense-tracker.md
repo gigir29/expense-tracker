@@ -22,15 +22,15 @@
 - [x] T2.5: Configurar CORS y middleware de seguridad
 - [x] T2.6: Configurar logging básico
 
-### T3: Modelos de Base de Datos
-- [ ] T3.1: Crear modelo User (app/models/user.py)
-- [ ] T3.2: Crear modelo Category (app/models/category.py)
-- [ ] T3.3: Crear modelo Expense (app/models/expense.py)
-- [ ] T3.4: Crear modelo PasswordResetToken (app/models/password_reset_token.py)
-- [ ] T3.5: Crear modelo EmailVerificationToken (app/models/email_verification_token.py)
-- [ ] T3.6: Configurar Alembic para migraciones
-- [ ] T3.7: Crear migración inicial con todas las tablas
-- [ ] T3.8: Crear seed data con categorías predefinidas
+### T3: Modelos de Base de Datos ✅
+- [x] T3.1: Crear modelo User (app/models/user.py)
+- [x] T3.2: Crear modelo Category (app/models/category.py)
+- [x] T3.3: Crear modelo Expense (app/models/expense.py)
+- [x] T3.4: Crear modelo PasswordResetToken (app/models/password_reset_token.py)
+- [x] T3.5: Crear modelo EmailVerificationToken (app/models/email_verification_token.py)
+- [x] T3.6: Configurar Alembic para migraciones
+- [x] T3.7: Crear migración inicial con todas las tablas
+- [x] T3.8: Crear seed data con categorías predefinidas
 
 ### T4: Schemas Pydantic
 - [ ] T4.1: Crear schemas para User (registro, login, respuesta, actualización)
@@ -283,9 +283,21 @@
 - `backend/app/core/database.py` - Setup de SQLAlchemy (COMPLETADO)
 - `backend/app/core/security.py` - Utilidades de seguridad y JWT
 - `backend/app/core/redis.py` - Cliente Redis para caché
-- `backend/app/models/user.py` - Modelo de usuario
-- `backend/app/models/expense.py` - Modelo de gasto
-- `backend/app/models/category.py` - Modelo de categoría
+- `backend/app/models/__init__.py` - Package models con exports (COMPLETADO)
+- `backend/app/models/user.py` - Modelo de usuario (COMPLETADO)
+- `backend/app/models/category.py` - Modelo de categoría (COMPLETADO)
+- `backend/app/models/expense.py` - Modelo de gasto (COMPLETADO)
+- `backend/app/models/password_reset_token.py` - Modelo de token de reset (COMPLETADO)
+- `backend/app/models/email_verification_token.py` - Modelo de token de verificación (COMPLETADO)
+- `backend/alembic.ini` - Configuración de Alembic (COMPLETADO)
+- `backend/alembic/env.py` - Environment de Alembic con async (COMPLETADO)
+- `backend/alembic/script.py.mako` - Template de migraciones (COMPLETADO)
+- `backend/alembic/README` - Documentación de Alembic (COMPLETADO)
+- `backend/alembic/versions/20251008_0000-initial_migration.py` - Migración inicial (COMPLETADO)
+- `backend/app/seeds/__init__.py` - Package de seeds (COMPLETADO)
+- `backend/app/seeds/categories.py` - Seed de categorías del sistema (COMPLETADO)
+- `backend/app/seeds/README.md` - Documentación de seeds (COMPLETADO)
+- `backend/seed_db.py` - Script principal de seeding (COMPLETADO)
 - `backend/app/schemas/` - Schemas Pydantic para validación
 - `backend/app/crud/` - Operaciones CRUD
 - `backend/app/api/endpoints/` - Endpoints de la API
