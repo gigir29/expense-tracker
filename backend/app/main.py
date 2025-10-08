@@ -13,6 +13,10 @@ import logging
 # Core configuration
 from app.core.config import settings
 from app.core.database import check_db_connection, close_db
+from app.core.redis import redis_client
+
+# Middleware
+from app.middleware import RateLimitMiddleware
 
 # API router
 from app.api.router import api_router
@@ -38,9 +42,8 @@ async def lifespan(app: FastAPI):
     if not db_ok:
         logger.warning("⚠️ Database connection failed, but continuing...")
 
-    # Initialize database tables (will be uncommented later when we have models)
-    # from app.core.database import init_db
-    # await init_db()
+    # Connect to Redis
+    await redis_client.connect()
 
     logger.info("✅ Application started successfully")
 
@@ -49,6 +52,7 @@ async def lifespan(app: FastAPI):
     # Shutdown
     logger.info("🛑 Shutting down Expense Tracker API...")
     await close_db()
+    await redis_client.disconnect()
     logger.info("✅ Shutdown complete")
 
 
@@ -83,6 +87,11 @@ app.add_middleware(
     TrustedHostMiddleware,
     allowed_hosts=["localhost", "127.0.0.1", "*.localhost"],
 )
+
+# Rate Limiting Middleware
+if settings.RATE_LIMIT_ENABLED:
+    app.add_middleware(RateLimitMiddleware)
+    logger.info("✅ Rate limiting middleware enabled")
 
 
 # ============================================

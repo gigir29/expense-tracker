@@ -99,8 +99,8 @@
 - [x] T12.4: Implementar generación de PDF con gráficos (usar ReportLab o WeasyPrint)
 
 ### T13: Rate Limiting y Redis
-- [ ] T13.1: Configurar cliente Redis (app/core/redis.py)
-- [ ] T13.2: Implementar middleware de rate limiting
+- [x] T13.1: Configurar cliente Redis (app/core/redis.py)
+- [x] T13.2: Implementar middleware de rate limiting
 - [ ] T13.3: Implementar caché para categorías
 - [ ] T13.4: Implementar caché para reportes mensuales
 

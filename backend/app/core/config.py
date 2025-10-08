@@ -111,11 +111,12 @@ class Settings(BaseSettings):
     # ============================================
     # REDIS (Cache & Rate Limiting)
     # ============================================
-    REDIS_URL: str = "redis://localhost:6379/0"
+    REDIS_ENABLED: bool = True
     REDIS_HOST: str = "localhost"
     REDIS_PORT: int = 6379
     REDIS_DB: int = 0
     REDIS_PASSWORD: Optional[str] = None
+    REDIS_MAX_CONNECTIONS: int = 10
 
     # Cache Settings
     CACHE_EXPIRE_SECONDS: int = 3600
@@ -124,6 +125,13 @@ class Settings(BaseSettings):
     RATE_LIMIT_ENABLED: bool = True
     RATE_LIMIT_REQUESTS: int = 100
     RATE_LIMIT_PERIOD: int = 60  # seconds
+
+    @property
+    def REDIS_URL(self) -> str:
+        """Build Redis connection URL"""
+        if self.REDIS_PASSWORD:
+            return f"redis://:{self.REDIS_PASSWORD}@{self.REDIS_HOST}:{self.REDIS_PORT}/{self.REDIS_DB}"
+        return f"redis://{self.REDIS_HOST}:{self.REDIS_PORT}/{self.REDIS_DB}"
 
     # ============================================
     # FILE UPLOADS & STORAGE

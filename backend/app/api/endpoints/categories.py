@@ -6,6 +6,7 @@ from fastapi import APIRouter, Depends, HTTPException, status, Query
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.database import get_db
+from app.core.redis import redis_client, make_cache_key
 from app.api.dependencies import (
     get_current_verified_user,
     PaginationParams,
@@ -44,18 +45,60 @@ async def list_categories(
     - Returns system categories + user's custom categories
     - Supports pagination
     - Optional: include/exclude system categories
+    - Uses Redis cache for system categories
     """
     if include_system:
-        # Get all categories (system + user's own)
-        categories = await category_crud.get_all(
-            db=db,
-            user_id=current_user.id,
-            skip=pagination.skip,
-            limit=pagination.limit,
+        # Try to get system categories from cache
+        cache_key = make_cache_key("categories", "system")
+        cached_system_cats = await redis_client.get_json(cache_key)
+
+        if cached_system_cats is not None:
+            # Got system categories from cache
+            system_categories = [
+                CategoryResponse(**cat) for cat in cached_system_cats
+            ]
+        else:
+            # Fetch from database
+            system_categories_db = await category_crud.get_system_categories(
+                db=db
+            )
+            system_categories = [
+                CategoryResponse.model_validate(cat)
+                for cat in system_categories_db
+            ]
+            # Cache for 1 hour
+            await redis_client.set_json(
+                cache_key,
+                [cat.model_dump() for cat in system_categories],
+                expire=3600,
+            )
+
+        # Get user's custom categories (not cached)
+        user_categories_db = await category_crud.get_user_categories(
+            db=db, user_id=current_user.id
         )
-        total = await category_crud.count_all(db=db, user_id=current_user.id)
+        user_categories = [
+            CategoryResponse.model_validate(cat)
+            for cat in user_categories_db
+        ]
+
+        # Combine and apply pagination
+        all_categories = system_categories + user_categories
+        total = len(all_categories)
+
+        # Apply pagination manually
+        start = pagination.skip
+        end = pagination.skip + pagination.limit
+        paginated_categories = all_categories[start:end]
+
+        return CategoryList(
+            categories=paginated_categories,
+            total=total,
+            page=pagination.page,
+            page_size=pagination.page_size,
+        )
     else:
-        # Get only user's custom categories
+        # Get only user's custom categories (not cached)
         categories = await category_crud.get_user_categories(
             db=db, user_id=current_user.id
         )
@@ -63,14 +106,14 @@ async def list_categories(
             db=db, user_id=current_user.id
         )
 
-    return CategoryList(
-        categories=[
-            CategoryResponse.model_validate(cat) for cat in categories
-        ],
-        total=total,
-        page=pagination.page,
-        page_size=pagination.page_size,
-    )
+        return CategoryList(
+            categories=[
+                CategoryResponse.model_validate(cat) for cat in categories
+            ],
+            total=total,
+            page=pagination.page,
+            page_size=pagination.page_size,
+        )
 
 
 @router.get("/with-counts", response_model=list[CategoryWithExpenseCount])
@@ -309,3 +352,18 @@ async def search_categories(
     )
 
     return [CategoryResponse.model_validate(cat) for cat in categories]
+
+
+# ============================================
+# HELPER FUNCTIONS
+# ============================================
+
+async def invalidate_system_categories_cache():
+    """
+    Invalidate the system categories cache
+
+    This should be called when system categories are modified
+    (though system categories typically don't change after initial setup)
+    """
+    cache_key = make_cache_key("categories", "system")
+    await redis_client.delete(cache_key)
