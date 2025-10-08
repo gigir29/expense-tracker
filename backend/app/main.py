@@ -14,8 +14,8 @@ import logging
 from app.core.config import settings
 from app.core.database import check_db_connection, close_db
 
-# This will be uncommented later as we create the modules
-# from app.api.endpoints import auth, expenses, categories, reports, exports
+# API router
+from app.api.router import api_router
 
 # Configure logging
 logging.basicConfig(
@@ -155,14 +155,11 @@ async def api_health_check():
 # ============================================
 # API ROUTES
 # ============================================
-# Routes will be added as we create the endpoint modules
 
-# TODO: Uncomment these as we create the routers
-# app.include_router(auth.router, prefix="/api/auth", tags=["Authentication"])
-# app.include_router(expenses.router, prefix="/api/expenses", tags=["Expenses"])
-# app.include_router(categories.router, prefix="/api/categories", tags=["Categories"])
-# app.include_router(reports.router, prefix="/api/reports", tags=["Reports"])
-# app.include_router(exports.router, prefix="/api/exports", tags=["Exports"])
+# Include all API routes
+app.include_router(api_router, prefix="/api")
+
+# Future routers will be added to app/api/router.py
 
 
 # ============================================

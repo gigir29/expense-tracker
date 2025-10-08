@@ -59,14 +59,14 @@
 - [x] T7.4: Implementar envío de emails en background
 
 ### T8: API Endpoints - Autenticación
-- [ ] T8.1: POST /api/auth/register - Registro de usuario
-- [ ] T8.2: POST /api/auth/login - Login y generación de tokens
-- [ ] T8.3: POST /api/auth/refresh - Refresh de access token
-- [ ] T8.4: POST /api/auth/verify-email - Verificación de email
-- [ ] T8.5: POST /api/auth/forgot-password - Solicitar reset de contraseña
-- [ ] T8.6: POST /api/auth/reset-password - Resetear contraseña
-- [ ] T8.7: GET /api/auth/me - Obtener usuario actual
-- [ ] T8.8: PUT /api/auth/me - Actualizar perfil de usuario
+- [x] T8.1: POST /api/auth/register - Registro de usuario
+- [x] T8.2: POST /api/auth/login - Login y generación de tokens
+- [x] T8.3: POST /api/auth/refresh - Refresh de access token
+- [x] T8.4: POST /api/auth/verify-email - Verificación de email
+- [x] T8.5: POST /api/auth/forgot-password - Solicitar reset de contraseña
+- [x] T8.6: POST /api/auth/reset-password - Resetear contraseña
+- [x] T8.7: GET /api/auth/me - Obtener usuario actual
+- [x] T8.8: PUT /api/auth/me - Actualizar perfil de usuario
 
 ### T9: API Endpoints - Categorías
 - [ ] T9.1: GET /api/categories - Listar categorías (sistema + usuario)
