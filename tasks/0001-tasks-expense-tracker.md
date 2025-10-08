@@ -85,12 +85,12 @@
 - [x] T10.7: Implementar validaciones de negocio
 
 ### T11: API Endpoints - Reportes y Estadísticas
-- [ ] T11.1: GET /api/reports/monthly - Reporte mensual con desglose
-- [ ] T11.2: GET /api/reports/comparison - Comparación entre meses
-- [ ] T11.3: GET /api/reports/statistics - Estadísticas generales
-- [ ] T11.4: GET /api/reports/by-category - Análisis por categoría
-- [ ] T11.5: Implementar lógica de cálculo de porcentajes y tendencias
-- [ ] T11.6: Optimizar queries con agregaciones eficientes
+- [x] T11.1: GET /api/reports/monthly - Reporte mensual con desglose
+- [x] T11.2: GET /api/reports/comparison - Comparación entre meses
+- [x] T11.3: GET /api/reports/statistics - Estadísticas generales
+- [x] T11.4: GET /api/reports/by-category - Análisis por categoría
+- [x] T11.5: Implementar lógica de cálculo de porcentajes y tendencias
+- [x] T11.6: Optimizar queries con agregaciones eficientes
 
 ### T12: API Endpoints - Exportación
 - [ ] T12.1: GET /api/exports/csv - Exportar gastos a CSV
