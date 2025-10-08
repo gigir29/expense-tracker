@@ -151,6 +151,31 @@ async def list_categories_with_expense_counts(
 
 
 # ============================================
+# SEARCH CATEGORIES
+# ============================================
+
+
+@router.get("/search", response_model=list[CategoryResponse])
+async def search_categories(
+    q: str = Query(..., min_length=1, description="Search term"),
+    limit: int = Query(default=10, ge=1, le=50),
+    current_user: User = Depends(get_current_verified_user),
+    db: AsyncSession = Depends(get_db),
+):
+    """
+    Search categories by name
+
+    - Searches in both system and user categories
+    - Returns matching categories
+    """
+    categories = await category_crud.search_categories(
+        db=db, search_term=q, user_id=current_user.id, limit=limit
+    )
+
+    return [CategoryResponse.model_validate(cat) for cat in categories]
+
+
+# ============================================
 # GET CATEGORY
 # ============================================
 
@@ -254,12 +279,12 @@ async def update_category(
             detail="System categories cannot be modified",
         )
 
-    # Verify ownership
-    verify_resource_ownership(
-        resource_user_id=category.user_id,
-        current_user=current_user,
-        resource_type="category",
-    )
+    # Verify ownership (return 404 instead of 403 to not reveal category exists)
+    if category.user_id != current_user.id:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Category not found",
+        )
 
     # Check if new name conflicts with existing category
     if category_data.name and category_data.name != category.name:
@@ -314,12 +339,12 @@ async def delete_category(
             detail="System categories cannot be deleted",
         )
 
-    # Verify ownership
-    verify_resource_ownership(
-        resource_user_id=category.user_id,
-        current_user=current_user,
-        resource_type="category",
-    )
+    # Verify ownership (return 404 instead of 403 to not reveal category exists)
+    if category.user_id != current_user.id:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Category not found",
+        )
 
     # Try to delete (will fail if there are associated expenses)
     try:
@@ -334,30 +359,6 @@ async def delete_category(
         ) from e
 
     return None
-
-
-# ============================================
-# SEARCH CATEGORIES
-# ============================================
-
-@router.get("/search/", response_model=list[CategoryResponse])
-async def search_categories(
-    q: str = Query(..., min_length=1, description="Search term"),
-    limit: int = Query(default=10, ge=1, le=50),
-    current_user: User = Depends(get_current_verified_user),
-    db: AsyncSession = Depends(get_db),
-):
-    """
-    Search categories by name
-
-    - Searches in both system and user categories
-    - Returns matching categories
-    """
-    categories = await category_crud.search_categories(
-        db=db, search_term=q, user_id=current_user.id, limit=limit
-    )
-
-    return [CategoryResponse.model_validate(cat) for cat in categories]
 
 
 # ============================================

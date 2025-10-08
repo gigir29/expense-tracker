@@ -213,7 +213,7 @@ class RedisClient:
         try:
             json_value = json.dumps(value)
             return await self.set(key, json_value, expire)
-        except (TypeError, json.JSONEncodeError) as e:
+        except (TypeError, ValueError) as e:
             logger.error(f"JSON encode error for key {key}: {e}")
             return False
 

@@ -17,7 +17,7 @@ class CategoryBase(BaseModel):
     """Base category schema with common fields"""
 
     name: str = Field(..., min_length=1, max_length=100)
-    color: Optional[str] = Field(None, max_length=7)
+    color: str = Field(..., max_length=7)
     icon: Optional[str] = Field(None, max_length=50)
 
 
@@ -34,13 +34,11 @@ class CategoryCreate(CategoryBase):
 
     @field_validator("color")
     @classmethod
-    def validate_color(cls, v: Optional[str]) -> Optional[str]:
+    def validate_color(cls, v: str) -> str:
         """Validate hex color format (#RRGGBB)"""
-        if v is not None:
-            if not re.match(r"^#[0-9A-Fa-f]{6}$", v):
-                raise ValueError("Color must be in hex format (#RRGGBB)")
-            return v.upper()
-        return v
+        if not re.match(r"^#[0-9A-Fa-f]{6}$", v):
+            raise ValueError("Color must be in hex format (#RRGGBB)")
+        return v.upper()
 
     @field_validator("name")
     @classmethod
@@ -180,6 +178,8 @@ class CategoryList(BaseModel):
     total: int
     system_count: int
     user_count: int
+    page: int = 1
+    page_size: int = 50
 
     class Config:
         json_schema_extra = {
