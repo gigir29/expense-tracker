@@ -126,11 +126,11 @@
 - [x] T16.5: Tests para validaciones de negocio
 - [x] T16.6: Tests para permisos (usuario solo ve sus gastos)
 
-### T17: Pruebas Backend - Reportes
+### T17: Pruebas Backend - Reportes ✅
 - [x] T17.1: Tests para reporte mensual
 - [x] T17.2: Tests para análisis por categoría/método de pago
 - [x] T17.3: Tests para estadísticas
-- [ ] T17.4: Tests para cálculos de porcentajes y promedios
+- [x] T17.4: Tests para cálculos de porcentajes y promedios
 
 ### T18: Pruebas Backend - Categorías y Exportación
 - [ ] T18.1: Tests para CRUD de categorías
@@ -304,9 +304,16 @@
 - `backend/app/crud/` - Operaciones CRUD
 - `backend/app/api/endpoints/` - Endpoints de la API
 - `backend/app/api/dependencies.py` - Dependencias comunes
-- `backend/app/services/email.py` - Servicio de envío de emails
-- `backend/tests/` - Suite de pruebas
-- `backend/alembic/` - Migraciones de base de datos
+- `backend/app/services/email.py` - Servicio de envío de emails (COMPLETADO)
+- `backend/tests/` - Suite de pruebas (197+ tests)
+- `backend/tests/conftest.py` - Fixtures globales para testing (COMPLETADO)
+- `backend/tests/test_main.py` - Tests de smoke para app principal (COMPLETADO)
+- `backend/tests/api/test_auth_endpoints.py` - Tests de endpoints de autenticación (65+ tests) (COMPLETADO)
+- `backend/tests/api/test_expense_endpoints.py` - Tests de endpoints de gastos (68 tests) (COMPLETADO)
+- `backend/tests/api/test_report_endpoints.py` - Tests de endpoints de reportes (40 tests) (COMPLETADO)
+- `backend/tests/unit/test_report_calculations.py` - Tests unitarios de cálculos (22 tests) (COMPLETADO)
+- `backend/pytest.ini` - Configuración de pytest (COMPLETADO)
+- `backend/alembic/` - Migraciones de base de datos (COMPLETADO)
 - `backend/Dockerfile` - Imagen Docker del backend
 
 ### Frontend
