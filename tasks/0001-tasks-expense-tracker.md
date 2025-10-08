@@ -36,8 +36,8 @@
 - [x] T4.1: Crear schemas para User (registro, login, respuesta, actualización)
 - [x] T4.2: Crear schemas para Category (creación, respuesta, actualización)
 - [x] T4.3: Crear schemas para Expense (creación, respuesta, actualización, filtros)
-- [ ] T4.4: Crear schemas para tokens y autenticación
-- [ ] T4.5: Crear schemas para reportes y estadísticas
+- [x] T4.4: Crear schemas para tokens y autenticación
+- [x] T4.5: Crear schemas para reportes y estadísticas
 
 ### T5: Autenticación y Seguridad
 - [ ] T5.1: Implementar utilidades de hash de contraseña con bcrypt (app/core/security.py)

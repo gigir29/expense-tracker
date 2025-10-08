@@ -39,6 +39,20 @@ from app.schemas.expense import (
     ExpenseByCategory,
     ExpenseByPaymentMethod,
 )
+from app.schemas.report import (
+    ReportDateRange,
+    MonthlyReportRequest,
+    CompareMonthsRequest,
+    MonthlyReport,
+    CategoryTrend,
+    MonthComparison,
+    CompareMonthsReport,
+    DateRangeReport,
+    YearlyReport,
+    SpendingStats,
+    BudgetInsight,
+    TopExpenses,
+)
 
 __all__ = [
     # User schemas
@@ -81,4 +95,17 @@ __all__ = [
     "ExpenseSummary",
     "ExpenseByCategory",
     "ExpenseByPaymentMethod",
+    # Report schemas
+    "ReportDateRange",
+    "MonthlyReportRequest",
+    "CompareMonthsRequest",
+    "MonthlyReport",
+    "CategoryTrend",
+    "MonthComparison",
+    "CompareMonthsReport",
+    "DateRangeReport",
+    "YearlyReport",
+    "SpendingStats",
+    "BudgetInsight",
+    "TopExpenses",
 ]
