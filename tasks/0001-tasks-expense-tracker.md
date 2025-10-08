@@ -111,9 +111,9 @@
 - [x] T14.4: Configurar pytest-cov para cobertura
 
 ### T15: Pruebas Backend - Autenticación
-- [ ] T15.1: Tests para registro de usuario
-- [ ] T15.2: Tests para login y generación de tokens
-- [ ] T15.3: Tests para refresh token
+- [x] T15.1: Tests para registro de usuario
+- [x] T15.2: Tests para login y generación de tokens
+- [x] T15.3: Tests para refresh token
 - [ ] T15.4: Tests para verificación de email
 - [ ] T15.5: Tests para forgot/reset password
 - [ ] T15.6: Tests para validación de contraseña fuerte
