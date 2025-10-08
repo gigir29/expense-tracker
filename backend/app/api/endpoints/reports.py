@@ -8,6 +8,7 @@ from fastapi import APIRouter, Depends, HTTPException, status, Query
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.database import get_db
+from app.core.redis import redis_client, make_cache_key
 from app.api.dependencies import get_current_verified_user
 from app.crud import expense as expense_crud
 from app.schemas.report import (
@@ -44,7 +45,17 @@ async def get_monthly_report(
     - Expenses grouped by category
     - Expenses grouped by payment method
     - Daily breakdown of expenses
+    - Cached for 30 minutes per user/month/year
     """
+    # Try to get report from cache
+    cache_key = make_cache_key("report", "monthly", str(current_user.id), str(year), str(month))
+    cached_report = await redis_client.get_json(cache_key)
+
+    if cached_report is not None:
+        # Return cached report
+        return MonthlyReport(**cached_report)
+
+    # Cache miss - generate report
     # Get expenses for the month
     expenses = await expense_crud.get_by_month(
         db=db, user_id=current_user.id, month=month, year=year
@@ -133,7 +144,7 @@ async def get_monthly_report(
         for exp in sorted_expenses
     ]
 
-    return MonthlyReport(
+    report = MonthlyReport(
         month=month,
         year=year,
         summary=ExpenseSummary(
@@ -150,6 +161,11 @@ async def get_monthly_report(
         daily_totals=daily_breakdown,
         top_expenses=top_expenses,
     )
+
+    # Cache the report for 30 minutes
+    await redis_client.set_json(cache_key, report.model_dump(mode="json"), expire=1800)
+
+    return report
 
 
 # ============================================
@@ -516,3 +532,19 @@ async def get_expenses_by_payment_method(
         )
         for item in payment_data
     ]
+
+
+# ============================================
+# HELPER FUNCTIONS
+# ============================================
+
+
+async def invalidate_user_reports_cache(user_id: int):
+    """
+    Invalidate all cached reports for a specific user
+
+    This should be called when a user creates, updates, or deletes an expense
+    to ensure reports are regenerated with the latest data
+    """
+    pattern = make_cache_key("report", "*", str(user_id), "*")
+    await redis_client.delete_pattern(pattern)

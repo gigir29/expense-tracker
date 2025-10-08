@@ -26,6 +26,9 @@ from app.schemas.expense import (
 from app.schemas.user import Message
 from app.models.user import User
 
+# Import cache invalidation helper
+from app.api.endpoints.reports import invalidate_user_reports_cache
+
 
 router = APIRouter(prefix="/expenses", tags=["Expenses"])
 
@@ -200,6 +203,9 @@ async def create_expense(
         payment_method=expense_data.payment_method,
     )
 
+    # Invalidate reports cache for this user
+    await invalidate_user_reports_cache(current_user.id)
+
     # Return with category details
     expense_with_category = await expense_crud.get_with_category(
         db=db, expense_id=expense.id, user_id=current_user.id
@@ -269,6 +275,9 @@ async def update_expense(
         db=db, expense=expense, **update_data
     )
 
+    # Invalidate reports cache for this user
+    await invalidate_user_reports_cache(current_user.id)
+
     # Return with category details
     expense_with_category = await expense_crud.get_with_category(
         db=db, expense_id=updated_expense.id, user_id=current_user.id
@@ -322,6 +331,9 @@ async def delete_expense(
     # Soft delete
     await expense_crud.soft_delete(db=db, expense=expense)
 
+    # Invalidate reports cache for this user
+    await invalidate_user_reports_cache(current_user.id)
+
     return Message(message="Expense deleted successfully")
 
 
@@ -371,6 +383,9 @@ async def restore_expense(
 
     # Restore
     restored_expense = await expense_crud.restore(db=db, expense=expense)
+
+    # Invalidate reports cache for this user
+    await invalidate_user_reports_cache(current_user.id)
 
     # Return with category details
     expense_with_category = await expense_crud.get_with_category(
@@ -423,6 +438,9 @@ async def permanent_delete_expense(
 
     # Permanently delete
     await expense_crud.hard_delete(db=db, expense=expense)
+
+    # Invalidate reports cache for this user
+    await invalidate_user_reports_cache(current_user.id)
 
     return None
 
