@@ -771,3 +771,802 @@ async def test_list_expenses_isolation(
     assert len(data["expenses"]) == 1
     assert data["expenses"][0]["id"] == expense1.id
 
+
+# ============================================
+# UPDATE EXPENSE TESTS
+# ============================================
+
+
+@pytest.mark.api
+@pytest.mark.expense
+@pytest.mark.asyncio
+async def test_update_expense_success(
+    authenticated_client: AsyncClient,
+    system_category: Category,
+    db_session: AsyncSession,
+    test_user: User,
+):
+    """
+    Test successful expense update
+
+    - Should update expense
+    - Should return updated data
+    """
+    # Create expense
+    expense = Expense(
+        user_id=test_user.id,
+        category_id=system_category.id,
+        amount=50.00,
+        date=date(2024, 1, 15),
+        payment_method="cash",
+        description="Original description",
+    )
+    db_session.add(expense)
+    await db_session.commit()
+    await db_session.refresh(expense)
+
+    # Update expense
+    update_data = {
+        "amount": 75.00,
+        "description": "Updated description",
+    }
+
+    response = await authenticated_client.put(f"/api/expenses/{expense.id}", json=update_data)
+
+    assert response.status_code == 200
+    data = response.json()
+    assert data["amount"] == 75.00
+    assert data["description"] == "Updated description"
+
+
+@pytest.mark.api
+@pytest.mark.expense
+@pytest.mark.asyncio
+async def test_update_expense_partial(
+    authenticated_client: AsyncClient,
+    system_category: Category,
+    db_session: AsyncSession,
+    test_user: User,
+):
+    """
+    Test partial expense update
+
+    - Should update only specified fields
+    - Should keep other fields unchanged
+    """
+    expense = Expense(
+        user_id=test_user.id,
+        category_id=system_category.id,
+        amount=50.00,
+        date=date(2024, 1, 15),
+        payment_method="cash",
+        description="Original",
+    )
+    db_session.add(expense)
+    await db_session.commit()
+    await db_session.refresh(expense)
+
+    # Update only amount
+    update_data = {"amount": 100.00}
+
+    response = await authenticated_client.put(f"/api/expenses/{expense.id}", json=update_data)
+
+    assert response.status_code == 200
+    data = response.json()
+    assert data["amount"] == 100.00
+    assert data["description"] == "Original"  # Unchanged
+
+
+@pytest.mark.api
+@pytest.mark.expense
+@pytest.mark.asyncio
+async def test_update_expense_all_fields(
+    authenticated_client: AsyncClient,
+    db_session: AsyncSession,
+    test_user: User,
+):
+    """
+    Test updating all expense fields
+
+    - Should update category, amount, date, payment_method, description
+    """
+    # Create two categories
+    cat1 = Category(name="Food", color="#FF0000", is_system=True)
+    cat2 = Category(name="Transport", color="#00FF00", is_system=True)
+    db_session.add_all([cat1, cat2])
+    await db_session.commit()
+    await db_session.refresh(cat1)
+    await db_session.refresh(cat2)
+
+    # Create expense
+    expense = Expense(
+        user_id=test_user.id,
+        category_id=cat1.id,
+        amount=50.00,
+        date=date(2024, 1, 15),
+        payment_method="cash",
+        description="Original",
+    )
+    db_session.add(expense)
+    await db_session.commit()
+    await db_session.refresh(expense)
+
+    # Update all fields
+    update_data = {
+        "category_id": cat2.id,
+        "amount": 100.00,
+        "date": "2024-01-20",
+        "payment_method": "credit_card",
+        "description": "Updated",
+    }
+
+    response = await authenticated_client.put(f"/api/expenses/{expense.id}", json=update_data)
+
+    assert response.status_code == 200
+    data = response.json()
+    assert data["category"]["id"] == cat2.id
+    assert data["amount"] == 100.00
+    assert data["payment_method"] == "credit_card"
+    assert data["description"] == "Updated"
+
+
+@pytest.mark.api
+@pytest.mark.expense
+@pytest.mark.asyncio
+async def test_update_expense_nonexistent(authenticated_client: AsyncClient):
+    """
+    Test updating non-existent expense
+
+    - Should return 404 status
+    """
+    update_data = {"amount": 100.00}
+
+    response = await authenticated_client.put("/api/expenses/99999", json=update_data)
+
+    assert response.status_code == 404
+
+
+@pytest.mark.api
+@pytest.mark.expense
+@pytest.mark.asyncio
+async def test_update_expense_another_user(
+    authenticated_client: AsyncClient,
+    system_category: Category,
+    db_session: AsyncSession,
+    other_user: User,
+):
+    """
+    Test updating another user's expense
+
+    - Should return 404 (not accessible)
+    """
+    # Create expense for other user
+    expense = Expense(
+        user_id=other_user.id,
+        category_id=system_category.id,
+        amount=50.00,
+        date=date(2024, 1, 15),
+        payment_method="cash",
+    )
+    db_session.add(expense)
+    await db_session.commit()
+    await db_session.refresh(expense)
+
+    update_data = {"amount": 100.00}
+
+    response = await authenticated_client.put(f"/api/expenses/{expense.id}", json=update_data)
+
+    assert response.status_code == 404
+
+
+@pytest.mark.api
+@pytest.mark.expense
+@pytest.mark.asyncio
+async def test_update_expense_deleted(
+    authenticated_client: AsyncClient,
+    system_category: Category,
+    db_session: AsyncSession,
+    test_user: User,
+):
+    """
+    Test updating soft-deleted expense
+
+    - Should return 400 or reject update
+    """
+    # Create deleted expense
+    expense = Expense(
+        user_id=test_user.id,
+        category_id=system_category.id,
+        amount=50.00,
+        date=date(2024, 1, 15),
+        payment_method="cash",
+        deleted_at=datetime.now(),
+    )
+    db_session.add(expense)
+    await db_session.commit()
+    await db_session.refresh(expense)
+
+    update_data = {"amount": 100.00}
+
+    response = await authenticated_client.put(f"/api/expenses/{expense.id}", json=update_data)
+
+    assert response.status_code == 400
+
+
+@pytest.mark.api
+@pytest.mark.expense
+@pytest.mark.asyncio
+async def test_update_expense_invalid_category(
+    authenticated_client: AsyncClient,
+    system_category: Category,
+    db_session: AsyncSession,
+    test_user: User,
+):
+    """
+    Test updating expense with invalid category
+
+    - Should return 404 status
+    """
+    expense = Expense(
+        user_id=test_user.id,
+        category_id=system_category.id,
+        amount=50.00,
+        date=date(2024, 1, 15),
+        payment_method="cash",
+    )
+    db_session.add(expense)
+    await db_session.commit()
+    await db_session.refresh(expense)
+
+    update_data = {"category_id": 99999}
+
+    response = await authenticated_client.put(f"/api/expenses/{expense.id}", json=update_data)
+
+    assert response.status_code == 404
+
+
+@pytest.mark.api
+@pytest.mark.expense
+@pytest.mark.asyncio
+async def test_update_expense_negative_amount(
+    authenticated_client: AsyncClient,
+    system_category: Category,
+    db_session: AsyncSession,
+    test_user: User,
+):
+    """
+    Test updating expense with negative amount
+
+    - Should return 422 validation error
+    """
+    expense = Expense(
+        user_id=test_user.id,
+        category_id=system_category.id,
+        amount=50.00,
+        date=date(2024, 1, 15),
+        payment_method="cash",
+    )
+    db_session.add(expense)
+    await db_session.commit()
+    await db_session.refresh(expense)
+
+    update_data = {"amount": -50.00}
+
+    response = await authenticated_client.put(f"/api/expenses/{expense.id}", json=update_data)
+
+    assert response.status_code == 422
+
+
+@pytest.mark.api
+@pytest.mark.expense
+@pytest.mark.asyncio
+async def test_update_expense_unauthenticated(
+    client: AsyncClient,
+    system_category: Category,
+    db_session: AsyncSession,
+    test_user: User,
+):
+    """
+    Test updating expense without authentication
+
+    - Should return 401 status
+    """
+    expense = Expense(
+        user_id=test_user.id,
+        category_id=system_category.id,
+        amount=50.00,
+        date=date(2024, 1, 15),
+        payment_method="cash",
+    )
+    db_session.add(expense)
+    await db_session.commit()
+    await db_session.refresh(expense)
+
+    update_data = {"amount": 100.00}
+
+    response = await client.put(f"/api/expenses/{expense.id}", json=update_data)
+
+    assert response.status_code == 401
+
+
+# ============================================
+# DELETE EXPENSE TESTS (SOFT DELETE)
+# ============================================
+
+
+@pytest.mark.api
+@pytest.mark.expense
+@pytest.mark.asyncio
+async def test_delete_expense_success(
+    authenticated_client: AsyncClient,
+    system_category: Category,
+    db_session: AsyncSession,
+    test_user: User,
+):
+    """
+    Test successful expense soft deletion
+
+    - Should mark expense as deleted
+    - Should return success message
+    """
+    expense = Expense(
+        user_id=test_user.id,
+        category_id=system_category.id,
+        amount=50.00,
+        date=date(2024, 1, 15),
+        payment_method="cash",
+    )
+    db_session.add(expense)
+    await db_session.commit()
+    await db_session.refresh(expense)
+
+    response = await authenticated_client.delete(f"/api/expenses/{expense.id}")
+
+    assert response.status_code == 200
+    data = response.json()
+    assert "message" in data
+
+
+@pytest.mark.api
+@pytest.mark.expense
+@pytest.mark.asyncio
+async def test_delete_expense_not_in_list(
+    authenticated_client: AsyncClient,
+    system_category: Category,
+    db_session: AsyncSession,
+    test_user: User,
+):
+    """
+    Test that soft-deleted expense is not in listing
+
+    - Should not appear in regular GET /expenses
+    """
+    expense = Expense(
+        user_id=test_user.id,
+        category_id=system_category.id,
+        amount=50.00,
+        date=date(2024, 1, 15),
+        payment_method="cash",
+    )
+    db_session.add(expense)
+    await db_session.commit()
+    await db_session.refresh(expense)
+
+    # Delete expense
+    await authenticated_client.delete(f"/api/expenses/{expense.id}")
+
+    # List expenses
+    response = await authenticated_client.get("/api/expenses")
+    assert response.status_code == 200
+    data = response.json()
+    assert len(data["expenses"]) == 0
+
+
+@pytest.mark.api
+@pytest.mark.expense
+@pytest.mark.asyncio
+async def test_delete_expense_nonexistent(authenticated_client: AsyncClient):
+    """
+    Test deleting non-existent expense
+
+    - Should return 404 status
+    """
+    response = await authenticated_client.delete("/api/expenses/99999")
+
+    assert response.status_code == 404
+
+
+@pytest.mark.api
+@pytest.mark.expense
+@pytest.mark.asyncio
+async def test_delete_expense_another_user(
+    authenticated_client: AsyncClient,
+    system_category: Category,
+    db_session: AsyncSession,
+    other_user: User,
+):
+    """
+    Test deleting another user's expense
+
+    - Should return 404 (not accessible)
+    """
+    expense = Expense(
+        user_id=other_user.id,
+        category_id=system_category.id,
+        amount=50.00,
+        date=date(2024, 1, 15),
+        payment_method="cash",
+    )
+    db_session.add(expense)
+    await db_session.commit()
+    await db_session.refresh(expense)
+
+    response = await authenticated_client.delete(f"/api/expenses/{expense.id}")
+
+    assert response.status_code == 404
+
+
+@pytest.mark.api
+@pytest.mark.expense
+@pytest.mark.asyncio
+async def test_delete_expense_already_deleted(
+    authenticated_client: AsyncClient,
+    system_category: Category,
+    db_session: AsyncSession,
+    test_user: User,
+):
+    """
+    Test deleting already deleted expense
+
+    - Should return 400 or error
+    """
+    expense = Expense(
+        user_id=test_user.id,
+        category_id=system_category.id,
+        amount=50.00,
+        date=date(2024, 1, 15),
+        payment_method="cash",
+        deleted_at=datetime.now(),
+    )
+    db_session.add(expense)
+    await db_session.commit()
+    await db_session.refresh(expense)
+
+    response = await authenticated_client.delete(f"/api/expenses/{expense.id}")
+
+    assert response.status_code == 400
+
+
+@pytest.mark.api
+@pytest.mark.expense
+@pytest.mark.asyncio
+async def test_delete_expense_unauthenticated(
+    client: AsyncClient,
+    system_category: Category,
+    db_session: AsyncSession,
+    test_user: User,
+):
+    """
+    Test deleting expense without authentication
+
+    - Should return 401 status
+    """
+    expense = Expense(
+        user_id=test_user.id,
+        category_id=system_category.id,
+        amount=50.00,
+        date=date(2024, 1, 15),
+        payment_method="cash",
+    )
+    db_session.add(expense)
+    await db_session.commit()
+    await db_session.refresh(expense)
+
+    response = await client.delete(f"/api/expenses/{expense.id}")
+
+    assert response.status_code == 401
+
+
+# ============================================
+# RESTORE EXPENSE TESTS
+# ============================================
+
+
+@pytest.mark.api
+@pytest.mark.expense
+@pytest.mark.asyncio
+async def test_restore_expense_success(
+    authenticated_client: AsyncClient,
+    system_category: Category,
+    db_session: AsyncSession,
+    test_user: User,
+):
+    """
+    Test successful expense restoration
+
+    - Should restore soft-deleted expense
+    - Should return restored expense
+    """
+    expense = Expense(
+        user_id=test_user.id,
+        category_id=system_category.id,
+        amount=50.00,
+        date=date(2024, 1, 15),
+        payment_method="cash",
+        deleted_at=datetime.now(),
+    )
+    db_session.add(expense)
+    await db_session.commit()
+    await db_session.refresh(expense)
+
+    response = await authenticated_client.post(f"/api/expenses/{expense.id}/restore")
+
+    assert response.status_code == 200
+    data = response.json()
+    assert data["id"] == expense.id
+
+
+@pytest.mark.api
+@pytest.mark.expense
+@pytest.mark.asyncio
+async def test_restore_expense_in_list(
+    authenticated_client: AsyncClient,
+    system_category: Category,
+    db_session: AsyncSession,
+    test_user: User,
+):
+    """
+    Test that restored expense appears in listing
+
+    - Should appear in GET /expenses after restoration
+    """
+    expense = Expense(
+        user_id=test_user.id,
+        category_id=system_category.id,
+        amount=50.00,
+        date=date(2024, 1, 15),
+        payment_method="cash",
+        deleted_at=datetime.now(),
+    )
+    db_session.add(expense)
+    await db_session.commit()
+    await db_session.refresh(expense)
+
+    # Restore expense
+    await authenticated_client.post(f"/api/expenses/{expense.id}/restore")
+
+    # List expenses
+    response = await authenticated_client.get("/api/expenses")
+    assert response.status_code == 200
+    data = response.json()
+    assert len(data["expenses"]) == 1
+    assert data["expenses"][0]["id"] == expense.id
+
+
+@pytest.mark.api
+@pytest.mark.expense
+@pytest.mark.asyncio
+async def test_restore_expense_not_deleted(
+    authenticated_client: AsyncClient,
+    system_category: Category,
+    db_session: AsyncSession,
+    test_user: User,
+):
+    """
+    Test restoring expense that is not deleted
+
+    - Should return 400 or error
+    """
+    expense = Expense(
+        user_id=test_user.id,
+        category_id=system_category.id,
+        amount=50.00,
+        date=date(2024, 1, 15),
+        payment_method="cash",
+    )
+    db_session.add(expense)
+    await db_session.commit()
+    await db_session.refresh(expense)
+
+    response = await authenticated_client.post(f"/api/expenses/{expense.id}/restore")
+
+    assert response.status_code == 400
+
+
+@pytest.mark.api
+@pytest.mark.expense
+@pytest.mark.asyncio
+async def test_restore_expense_nonexistent(authenticated_client: AsyncClient):
+    """
+    Test restoring non-existent expense
+
+    - Should return 404 status
+    """
+    response = await authenticated_client.post("/api/expenses/99999/restore")
+
+    assert response.status_code == 404
+
+
+@pytest.mark.api
+@pytest.mark.expense
+@pytest.mark.asyncio
+async def test_restore_expense_another_user(
+    authenticated_client: AsyncClient,
+    system_category: Category,
+    db_session: AsyncSession,
+    other_user: User,
+):
+    """
+    Test restoring another user's expense
+
+    - Should return 404 (not accessible)
+    """
+    expense = Expense(
+        user_id=other_user.id,
+        category_id=system_category.id,
+        amount=50.00,
+        date=date(2024, 1, 15),
+        payment_method="cash",
+        deleted_at=datetime.now(),
+    )
+    db_session.add(expense)
+    await db_session.commit()
+    await db_session.refresh(expense)
+
+    response = await authenticated_client.post(f"/api/expenses/{expense.id}/restore")
+
+    assert response.status_code == 404
+
+
+@pytest.mark.api
+@pytest.mark.expense
+@pytest.mark.asyncio
+async def test_restore_expense_unauthenticated(
+    client: AsyncClient,
+    system_category: Category,
+    db_session: AsyncSession,
+    test_user: User,
+):
+    """
+    Test restoring expense without authentication
+
+    - Should return 401 status
+    """
+    expense = Expense(
+        user_id=test_user.id,
+        category_id=system_category.id,
+        amount=50.00,
+        date=date(2024, 1, 15),
+        payment_method="cash",
+        deleted_at=datetime.now(),
+    )
+    db_session.add(expense)
+    await db_session.commit()
+    await db_session.refresh(expense)
+
+    response = await client.post(f"/api/expenses/{expense.id}/restore")
+
+    assert response.status_code == 401
+
+
+# ============================================
+# GET EXPENSE SUMMARY TESTS
+# ============================================
+
+
+@pytest.mark.api
+@pytest.mark.expense
+@pytest.mark.asyncio
+async def test_get_expense_summary_empty(authenticated_client: AsyncClient):
+    """
+    Test getting expense summary with no expenses
+
+    - Should return zero stats
+    """
+    response = await authenticated_client.get("/api/expenses/summary")
+
+    assert response.status_code == 200
+    data = response.json()
+    assert data["total_expenses"] == 0
+    assert data["total_amount"] == 0.0
+
+
+@pytest.mark.api
+@pytest.mark.expense
+@pytest.mark.asyncio
+async def test_get_expense_summary_with_data(
+    authenticated_client: AsyncClient,
+    system_category: Category,
+    db_session: AsyncSession,
+    test_user: User,
+):
+    """
+    Test getting expense summary with data
+
+    - Should return correct aggregated stats
+    """
+    # Create expenses with different amounts
+    amounts = [10.00, 20.00, 30.00, 40.00, 50.00]
+    for amount in amounts:
+        db_session.add(
+            Expense(
+                user_id=test_user.id,
+                category_id=system_category.id,
+                amount=amount,
+                date=date(2024, 1, 1),
+                payment_method="cash",
+            )
+        )
+
+    await db_session.commit()
+
+    response = await authenticated_client.get("/api/expenses/summary")
+
+    assert response.status_code == 200
+    data = response.json()
+    assert data["total_expenses"] == 5
+    assert data["total_amount"] == 150.00
+    assert data["average_amount"] == 30.00
+    assert data["min_amount"] == 10.00
+    assert data["max_amount"] == 50.00
+
+
+@pytest.mark.api
+@pytest.mark.expense
+@pytest.mark.asyncio
+async def test_get_expense_summary_excludes_deleted(
+    authenticated_client: AsyncClient,
+    system_category: Category,
+    db_session: AsyncSession,
+    test_user: User,
+):
+    """
+    Test that summary excludes soft-deleted expenses
+
+    - Should not include deleted expenses in stats
+    """
+    # Create normal expense
+    db_session.add(
+        Expense(
+            user_id=test_user.id,
+            category_id=system_category.id,
+            amount=50.00,
+            date=date(2024, 1, 1),
+            payment_method="cash",
+        )
+    )
+    # Create deleted expense
+    db_session.add(
+        Expense(
+            user_id=test_user.id,
+            category_id=system_category.id,
+            amount=100.00,
+            date=date(2024, 1, 1),
+            payment_method="cash",
+            deleted_at=datetime.now(),
+        )
+    )
+
+    await db_session.commit()
+
+    response = await authenticated_client.get("/api/expenses/summary")
+
+    assert response.status_code == 200
+    data = response.json()
+    assert data["total_expenses"] == 1
+    assert data["total_amount"] == 50.00
+
+
+@pytest.mark.api
+@pytest.mark.expense
+@pytest.mark.asyncio
+async def test_get_expense_summary_unauthenticated(client: AsyncClient):
+    """
+    Test getting expense summary without authentication
+
+    - Should return 401 status
+    """
+    response = await client.get("/api/expenses/summary")
+
+    assert response.status_code == 401
+

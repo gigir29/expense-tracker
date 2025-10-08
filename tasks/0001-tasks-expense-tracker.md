@@ -119,12 +119,12 @@
 - [x] T15.6: Tests para validación de contraseña fuerte
 
 ### T16: Pruebas Backend - Gastos
-- [ ] T16.1: Tests para crear gasto
-- [ ] T16.2: Tests para listar gastos con filtros
+- [x] T16.1: Tests para crear gasto
+- [x] T16.2: Tests para listar gastos con filtros
 - [ ] T16.3: Tests para actualizar gasto
 - [ ] T16.4: Tests para eliminar gasto (soft-delete)
 - [ ] T16.5: Tests para validaciones de negocio
-- [ ] T16.6: Tests para permisos (usuario solo ve sus gastos)
+- [x] T16.6: Tests para permisos (usuario solo ve sus gastos)
 
 ### T17: Pruebas Backend - Reportes
 - [ ] T17.1: Tests para reporte mensual
