@@ -93,10 +93,10 @@
 - [x] T11.6: Optimizar queries con agregaciones eficientes
 
 ### T12: API Endpoints - Exportación
-- [ ] T12.1: GET /api/exports/csv - Exportar gastos a CSV
-- [ ] T12.2: GET /api/exports/pdf - Exportar reporte a PDF
-- [ ] T12.3: Implementar generación de CSV con filtros
-- [ ] T12.4: Implementar generación de PDF con gráficos (usar ReportLab o WeasyPrint)
+- [x] T12.1: GET /api/exports/csv - Exportar gastos a CSV
+- [x] T12.2: GET /api/exports/pdf - Exportar reporte a PDF
+- [x] T12.3: Implementar generación de CSV con filtros
+- [x] T12.4: Implementar generación de PDF con gráficos (usar ReportLab o WeasyPrint)
 
 ### T13: Rate Limiting y Redis
 - [ ] T13.1: Configurar cliente Redis (app/core/redis.py)
