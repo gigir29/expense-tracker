@@ -121,9 +121,9 @@
 ### T16: Pruebas Backend - Gastos
 - [x] T16.1: Tests para crear gasto
 - [x] T16.2: Tests para listar gastos con filtros
-- [ ] T16.3: Tests para actualizar gasto
-- [ ] T16.4: Tests para eliminar gasto (soft-delete)
-- [ ] T16.5: Tests para validaciones de negocio
+- [x] T16.3: Tests para actualizar gasto
+- [x] T16.4: Tests para eliminar gasto (soft-delete)
+- [x] T16.5: Tests para validaciones de negocio
 - [x] T16.6: Tests para permisos (usuario solo ve sus gastos)
 
 ### T17: Pruebas Backend - Reportes
