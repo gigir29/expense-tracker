@@ -69,11 +69,11 @@
 - [x] T8.8: PUT /api/auth/me - Actualizar perfil de usuario
 
 ### T9: API Endpoints - Categorías
-- [ ] T9.1: GET /api/categories - Listar categorías (sistema + usuario)
-- [ ] T9.2: POST /api/categories - Crear categoría personalizada
-- [ ] T9.3: GET /api/categories/{id} - Obtener categoría específica
-- [ ] T9.4: PUT /api/categories/{id} - Actualizar categoría personalizada
-- [ ] T9.5: DELETE /api/categories/{id} - Eliminar categoría personalizada
+- [x] T9.1: GET /api/categories - Listar categorías (sistema + usuario)
+- [x] T9.2: POST /api/categories - Crear categoría personalizada
+- [x] T9.3: GET /api/categories/{id} - Obtener categoría específica
+- [x] T9.4: PUT /api/categories/{id} - Actualizar categoría personalizada
+- [x] T9.5: DELETE /api/categories/{id} - Eliminar categoría personalizada
 
 ### T10: API Endpoints - Gastos
 - [ ] T10.1: POST /api/expenses - Crear nuevo gasto
