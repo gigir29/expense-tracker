@@ -50,7 +50,7 @@
 - [x] T6.1: Crear CRUD para usuarios (app/crud/user.py)
 - [x] T6.2: Crear CRUD para categorías (app/crud/category.py)
 - [x] T6.3: Crear CRUD para gastos con soft-delete (app/crud/expense.py)
-- [ ] T6.4: Crear CRUD para tokens de verificación y reset
+- [x] T6.4: Crear CRUD para tokens de verificación y reset
 
 ### T7: Servicio de Email
 - [ ] T7.1: Configurar cliente SMTP asíncrono (app/services/email.py)
