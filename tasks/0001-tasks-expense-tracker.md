@@ -76,13 +76,13 @@
 - [x] T9.5: DELETE /api/categories/{id} - Eliminar categoría personalizada
 
 ### T10: API Endpoints - Gastos
-- [ ] T10.1: POST /api/expenses - Crear nuevo gasto
-- [ ] T10.2: GET /api/expenses - Listar gastos con paginación y filtros
-- [ ] T10.3: GET /api/expenses/{id} - Obtener gasto específico
-- [ ] T10.4: PUT /api/expenses/{id} - Actualizar gasto
-- [ ] T10.5: DELETE /api/expenses/{id} - Soft-delete de gasto
-- [ ] T10.6: Implementar filtros avanzados (fecha, categoría, monto, método de pago)
-- [ ] T10.7: Implementar validaciones de negocio
+- [x] T10.1: POST /api/expenses - Crear nuevo gasto
+- [x] T10.2: GET /api/expenses - Listar gastos con paginación y filtros
+- [x] T10.3: GET /api/expenses/{id} - Obtener gasto específico
+- [x] T10.4: PUT /api/expenses/{id} - Actualizar gasto
+- [x] T10.5: DELETE /api/expenses/{id} - Soft-delete de gasto
+- [x] T10.6: Implementar filtros avanzados (fecha, categoría, monto, método de pago)
+- [x] T10.7: Implementar validaciones de negocio
 
 ### T11: API Endpoints - Reportes y Estadísticas
 - [ ] T11.1: GET /api/reports/monthly - Reporte mensual con desglose
