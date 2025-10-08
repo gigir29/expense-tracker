@@ -48,8 +48,8 @@
 
 ### T6: CRUD Operations
 - [x] T6.1: Crear CRUD para usuarios (app/crud/user.py)
-- [ ] T6.2: Crear CRUD para categorías (app/crud/category.py)
-- [ ] T6.3: Crear CRUD para gastos con soft-delete (app/crud/expense.py)
+- [x] T6.2: Crear CRUD para categorías (app/crud/category.py)
+- [x] T6.3: Crear CRUD para gastos con soft-delete (app/crud/expense.py)
 - [ ] T6.4: Crear CRUD para tokens de verificación y reset
 
 ### T7: Servicio de Email
