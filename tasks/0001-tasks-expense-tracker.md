@@ -133,7 +133,7 @@
 - [x] T17.4: Tests para cálculos de porcentajes y promedios
 
 ### T18: Pruebas Backend - Categorías y Exportación
-- [~] T18.1: Tests para CRUD de categorías (38 tests creados, depuración en progreso)
+- [x] T18.1: Tests para CRUD de categorías (38/38 tests passing ✅)
 - [ ] T18.2: Tests para exportación CSV
 - [ ] T18.3: Tests para exportación PDF
 - [ ] T18.4: Verificar cobertura mínima de 80%
