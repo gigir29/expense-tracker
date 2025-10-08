@@ -102,7 +102,7 @@
 - [x] T13.1: Configurar cliente Redis (app/core/redis.py)
 - [x] T13.2: Implementar middleware de rate limiting
 - [x] T13.3: Implementar caché para categorías
-- [ ] T13.4: Implementar caché para reportes mensuales
+- [x] T13.4: Implementar caché para reportes mensuales
 
 ### T14: Pruebas Backend - Configuración
 - [ ] T14.1: Configurar pytest y pytest-asyncio
