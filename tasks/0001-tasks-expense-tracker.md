@@ -33,9 +33,9 @@
 - [x] T3.8: Crear seed data con categorías predefinidas
 
 ### T4: Schemas Pydantic
-- [ ] T4.1: Crear schemas para User (registro, login, respuesta, actualización)
-- [ ] T4.2: Crear schemas para Category (creación, respuesta, actualización)
-- [ ] T4.3: Crear schemas para Expense (creación, respuesta, actualización, filtros)
+- [x] T4.1: Crear schemas para User (registro, login, respuesta, actualización)
+- [x] T4.2: Crear schemas para Category (creación, respuesta, actualización)
+- [x] T4.3: Crear schemas para Expense (creación, respuesta, actualización, filtros)
 - [ ] T4.4: Crear schemas para tokens y autenticación
 - [ ] T4.5: Crear schemas para reportes y estadísticas
 
@@ -298,7 +298,9 @@
 - `backend/app/seeds/categories.py` - Seed de categorías del sistema (COMPLETADO)
 - `backend/app/seeds/README.md` - Documentación de seeds (COMPLETADO)
 - `backend/seed_db.py` - Script principal de seeding (COMPLETADO)
-- `backend/app/schemas/` - Schemas Pydantic para validación
+- `backend/app/schemas/__init__.py` - Package schemas con exports (COMPLETADO)
+- `backend/app/schemas/user.py` - Schemas de User completos (COMPLETADO)
+- `backend/app/schemas/category.py` - Schemas de Category completos (COMPLETADO)
 - `backend/app/crud/` - Operaciones CRUD
 - `backend/app/api/endpoints/` - Endpoints de la API
 - `backend/app/api/dependencies.py` - Dependencias comunes
