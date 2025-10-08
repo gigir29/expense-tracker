@@ -40,14 +40,14 @@
 - [x] T4.5: Crear schemas para reportes y estadísticas
 
 ### T5: Autenticación y Seguridad
-- [ ] T5.1: Implementar utilidades de hash de contraseña con bcrypt (app/core/security.py)
-- [ ] T5.2: Implementar creación y validación de JWT tokens (access y refresh)
-- [ ] T5.3: Crear dependencia para obtener usuario actual (app/api/dependencies.py)
-- [ ] T5.4: Implementar validación de contraseña fuerte
-- [ ] T5.5: Crear sistema de generación de tokens para email y reset
+- [x] T5.1: Implementar utilidades de hash de contraseña con bcrypt (app/core/security.py)
+- [x] T5.2: Implementar creación y validación de JWT tokens (access y refresh)
+- [x] T5.3: Crear dependencia para obtener usuario actual (app/api/dependencies.py)
+- [x] T5.4: Implementar validación de contraseña fuerte
+- [x] T5.5: Crear sistema de generación de tokens para email y reset
 
 ### T6: CRUD Operations
-- [ ] T6.1: Crear CRUD para usuarios (app/crud/user.py)
+- [x] T6.1: Crear CRUD para usuarios (app/crud/user.py)
 - [ ] T6.2: Crear CRUD para categorías (app/crud/category.py)
 - [ ] T6.3: Crear CRUD para gastos con soft-delete (app/crud/expense.py)
 - [ ] T6.4: Crear CRUD para tokens de verificación y reset
