@@ -105,10 +105,10 @@
 - [x] T13.4: Implementar caché para reportes mensuales
 
 ### T14: Pruebas Backend - Configuración
-- [ ] T14.1: Configurar pytest y pytest-asyncio
-- [ ] T14.2: Crear fixtures para database de prueba (SQLite)
-- [ ] T14.3: Crear fixtures para usuarios de prueba
-- [ ] T14.4: Configurar pytest-cov para cobertura
+- [x] T14.1: Configurar pytest y pytest-asyncio
+- [x] T14.2: Crear fixtures para database de prueba (SQLite)
+- [x] T14.3: Crear fixtures para usuarios de prueba
+- [x] T14.4: Configurar pytest-cov para cobertura
 
 ### T15: Pruebas Backend - Autenticación
 - [ ] T15.1: Tests para registro de usuario
