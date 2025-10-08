@@ -85,6 +85,8 @@ async def list_categories(
         # Combine and apply pagination
         all_categories = system_categories + user_categories
         total = len(all_categories)
+        system_count = len(system_categories)
+        user_count = len(user_categories)
 
         # Apply pagination manually
         start = pagination.skip
@@ -94,6 +96,8 @@ async def list_categories(
         return CategoryList(
             categories=paginated_categories,
             total=total,
+            system_count=system_count,
+            user_count=user_count,
             page=pagination.page,
             page_size=pagination.page_size,
         )
@@ -111,6 +115,8 @@ async def list_categories(
                 CategoryResponse.model_validate(cat) for cat in categories
             ],
             total=total,
+            system_count=0,  # Not including system categories
+            user_count=total,  # All are user categories
             page=pagination.page,
             page_size=pagination.page_size,
         )

@@ -216,7 +216,7 @@ def test_user_token(test_user: User) -> str:
     """
     Generate access token for test user
     """
-    return create_access_token(subject=test_user.email)
+    return create_access_token(subject=str(test_user.id))
 
 
 @pytest.fixture
@@ -224,7 +224,7 @@ def other_user_token(other_user: User) -> str:
     """
     Generate access token for other user
     """
-    return create_access_token(subject=other_user.email)
+    return create_access_token(subject=str(other_user.id))
 
 
 @pytest.fixture
@@ -271,18 +271,32 @@ async def client(db_session: AsyncSession) -> AsyncGenerator[AsyncClient, None]:
 
 @pytest_asyncio.fixture
 async def authenticated_client(
-    client: AsyncClient,
+    db_session: AsyncSession,
     test_user: User,
     auth_headers: dict,
-) -> AsyncClient:
+) -> AsyncGenerator[AsyncClient, None]:
     """
     Create an authenticated HTTP client
     
     - Uses test_user credentials
     - Includes authorization headers
     """
-    client.headers.update(auth_headers)
-    return client
+    # Override database dependency
+    async def override_get_db() -> AsyncGenerator[AsyncSession, None]:
+        yield db_session
+
+    app.dependency_overrides[get_db] = override_get_db
+
+    # Create client with authentication headers
+    async with AsyncClient(
+        transport=ASGITransport(app=app),
+        base_url="http://test",
+        headers=auth_headers
+    ) as ac:
+        yield ac
+
+    # Clear overrides
+    app.dependency_overrides.clear()
 
 
 # ============================================

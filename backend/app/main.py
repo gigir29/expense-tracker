@@ -83,10 +83,12 @@ app.add_middleware(
 )
 
 # Trusted Host Middleware (security)
-app.add_middleware(
-    TrustedHostMiddleware,
-    allowed_hosts=["localhost", "127.0.0.1", "*.localhost"],
-)
+# Disabled in testing to allow test hosts
+if not settings.is_testing:
+    app.add_middleware(
+        TrustedHostMiddleware,
+        allowed_hosts=["localhost", "127.0.0.1", "*.localhost"],
+    )
 
 # Rate Limiting Middleware
 if settings.RATE_LIMIT_ENABLED:
