@@ -127,9 +127,9 @@
 - [x] T16.6: Tests para permisos (usuario solo ve sus gastos)
 
 ### T17: Pruebas Backend - Reportes
-- [ ] T17.1: Tests para reporte mensual
-- [ ] T17.2: Tests para comparación de meses
-- [ ] T17.3: Tests para estadísticas
+- [x] T17.1: Tests para reporte mensual
+- [x] T17.2: Tests para análisis por categoría/método de pago
+- [x] T17.3: Tests para estadísticas
 - [ ] T17.4: Tests para cálculos de porcentajes y promedios
 
 ### T18: Pruebas Backend - Categorías y Exportación
