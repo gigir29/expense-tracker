@@ -1,0 +1,21 @@
+{{ app_name }} - Email Verification
+
+Hi {{ full_name }},
+
+Thank you for signing up for {{ app_name }}. We're excited to have you on board!
+
+To get started, please verify your email address by visiting this link:
+
+{{ verification_link }}
+
+IMPORTANT:
+- This verification link will expire in 24 hours for security reasons.
+- If you didn't create an account with {{ app_name }}, please ignore this email.
+
+Best regards,
+The {{ app_name }} Team
+
+---
+This is an automated email. Please do not reply to this message.
+&copy; {{ app_name }}. All rights reserved.
+

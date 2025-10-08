@@ -53,10 +53,10 @@
 - [x] T6.4: Crear CRUD para tokens de verificación y reset
 
 ### T7: Servicio de Email
-- [ ] T7.1: Configurar cliente SMTP asíncrono (app/services/email.py)
-- [ ] T7.2: Crear templates de email para verificación
-- [ ] T7.3: Crear templates de email para reset de contraseña
-- [ ] T7.4: Implementar envío de emails en background
+- [x] T7.1: Configurar cliente SMTP asíncrono (app/services/email.py)
+- [x] T7.2: Crear templates de email para verificación
+- [x] T7.3: Crear templates de email para reset de contraseña
+- [x] T7.4: Implementar envío de emails en background
 
 ### T8: API Endpoints - Autenticación
 - [ ] T8.1: POST /api/auth/register - Registro de usuario
