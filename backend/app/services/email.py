@@ -36,9 +36,9 @@ class EmailService:
         self.smtp_port = settings.SMTP_PORT
         self.smtp_user = settings.SMTP_USER
         self.smtp_password = settings.SMTP_PASSWORD
-        self.from_email = settings.SMTP_FROM_EMAIL
+        self.from_email = settings.SMTP_FROM
         self.from_name = settings.SMTP_FROM_NAME
-        self.use_tls = settings.SMTP_USE_TLS
+        self.use_tls = settings.SMTP_TLS
 
     async def send_email(
         self,
@@ -249,7 +249,7 @@ class EmailService:
             "password_changed",
             full_name=full_name,
             app_name=settings.APP_NAME,
-            support_email=settings.SMTP_FROM_EMAIL,
+            support_email=settings.SMTP_FROM,
         )
 
         return await self.send_email(

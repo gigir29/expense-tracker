@@ -29,8 +29,15 @@ def hash_password(password: str) -> str:
 
     Returns:
         Hashed password
+
+    Note:
+        Bcrypt has a maximum password length of 72 bytes.
+        We truncate to 72 bytes to avoid errors.
     """
-    return pwd_context.hash(password)
+    # Bcrypt limit is 72 bytes, truncate if necessary
+    password_bytes = password.encode("utf-8")[:72]
+    password_truncated = password_bytes.decode("utf-8", errors="ignore")
+    return pwd_context.hash(password_truncated)
 
 
 def verify_password(plain_password: str, hashed_password: str) -> bool:
@@ -43,8 +50,15 @@ def verify_password(plain_password: str, hashed_password: str) -> bool:
 
     Returns:
         True if password matches, False otherwise
+
+    Note:
+        Bcrypt has a maximum password length of 72 bytes.
+        We truncate to 72 bytes to match hash_password behavior.
     """
-    return pwd_context.verify(plain_password, hashed_password)
+    # Bcrypt limit is 72 bytes, truncate if necessary
+    password_bytes = plain_password.encode("utf-8")[:72]
+    password_truncated = password_bytes.decode("utf-8", errors="ignore")
+    return pwd_context.verify(password_truncated, hashed_password)
 
 
 def needs_rehash(hashed_password: str) -> bool:

@@ -7,7 +7,7 @@ import os
 from typing import AsyncGenerator, Generator
 import pytest
 import pytest_asyncio
-from httpx import AsyncClient
+from httpx import AsyncClient, ASGITransport
 from sqlalchemy.ext.asyncio import (
     AsyncSession,
     create_async_engine,
@@ -19,6 +19,10 @@ from sqlalchemy.pool import NullPool
 os.environ["ENVIRONMENT"] = "testing"
 os.environ["DATABASE_URL"] = "sqlite+aiosqlite:///./test.db"
 os.environ["TEST_DATABASE_URL"] = "sqlite+aiosqlite:///./test.db"
+os.environ["SECRET_KEY"] = "test-secret-key-for-testing-only"
+os.environ["DEBUG"] = "True"
+os.environ["REDIS_ENABLED"] = "False"
+os.environ["SMTP_ENABLED"] = "False"
 
 from app.main import app
 from app.core.database import Base, get_db
@@ -257,8 +261,8 @@ async def client(db_session: AsyncSession) -> AsyncGenerator[AsyncClient, None]:
 
     app.dependency_overrides[get_db] = override_get_db
 
-    # Create client
-    async with AsyncClient(app=app, base_url="http://test") as ac:
+    # Create client with ASGITransport
+    async with AsyncClient(transport=ASGITransport(app=app), base_url="http://test") as ac:
         yield ac
 
     # Clear overrides
@@ -397,4 +401,3 @@ def pytest_configure(config):
     config.addinivalue_line(
         "markers", "integration: mark test as an integration test"
     )
-
