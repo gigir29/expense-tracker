@@ -168,7 +168,11 @@
   - tailwind.config.js con tema personalizado
   - postcss.config.js
   - Directivas @tailwind en index.css
-- [ ] T20.5: Crear componentes base (Button, Input, Card, Modal)
+- [x] T20.5: Crear componentes base ✅
+  - Button (variants, sizes, loading state, icons)
+  - Input (label, error, helper text, icons, forwardRef)
+  - Card (title, subtitle, footer, padding options)
+  - Modal (Headless UI, sizes, transitions, close button)
 
 ### T21: Frontend - Servicio API y Auth
 - [ ] T21.1: Crear servicio de API con Axios (src/services/api.js)
