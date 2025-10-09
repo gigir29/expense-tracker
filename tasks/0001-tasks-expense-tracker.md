@@ -135,7 +135,7 @@
 ### T18: Pruebas Backend - Categorías y Exportación
 - [x] T18.1: Tests para CRUD de categorías (38/38 tests passing ✅)
 - [x] T18.2: Tests para exportación CSV (12/12 tests passing ✅)
-- [ ] T18.3: Tests para exportación PDF
+- [x] T18.3: Tests para exportación PDF (9/9 tests passing ✅)
 - [ ] T18.4: Verificar cobertura mínima de 80%
 
 ### T19: Documentación API
