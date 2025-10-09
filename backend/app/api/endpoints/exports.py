@@ -23,18 +23,40 @@ router = APIRouter(prefix="/exports", tags=["Exports"])
 # EXPORT TO CSV
 # ============================================
 
-@router.get("/csv")
+@router.get(
+    "/csv",
+    summary="Export to CSV",
+    description="Export expenses to CSV file with optional filters",
+    response_description="CSV file download",
+    responses={
+        200: {
+            "description": "CSV file generated successfully",
+            "content": {"text/csv": {}},
+        },
+        401: {"description": "Not authenticated"},
+    },
+)
 async def export_expenses_to_csv(
     # Date filters
-    date_from: Optional[date] = Query(None, description="Start date"),
-    date_to: Optional[date] = Query(None, description="End date"),
-    month: Optional[int] = Query(None, ge=1, le=12, description="Month"),
-    year: Optional[int] = Query(None, ge=2000, le=2100, description="Year"),
+    date_from: Optional[date] = Query(
+        None, description="Start date (YYYY-MM-DD)"
+    ),
+    date_to: Optional[date] = Query(
+        None, description="End date (YYYY-MM-DD)"
+    ),
+    month: Optional[int] = Query(
+        None, ge=1, le=12, description="Filter by month (1-12)"
+    ),
+    year: Optional[int] = Query(
+        None, ge=2000, le=2100, description="Filter by year"
+    ),
     # Category filter
-    category_id: Optional[int] = Query(None, gt=0, description="Category ID"),
+    category_id: Optional[int] = Query(
+        None, gt=0, description="Filter by category ID"
+    ),
     # Payment method filter
     payment_method: Optional[PaymentMethodEnum] = Query(
-        None, description="Payment method"
+        None, description="Filter by payment method"
     ),
     # Include deleted
     include_deleted: bool = Query(
@@ -44,11 +66,40 @@ async def export_expenses_to_csv(
     db: AsyncSession = Depends(get_db),
 ):
     """
-    Export expenses to CSV file
+    Export expenses to CSV file.
 
-    - Supports same filtering as expense list endpoint
-    - Returns CSV file with all expense data
-    - File includes: Date, Amount, Category, Description, Payment Method
+    Generates a CSV file containing expense data with optional filtering.
+    The file is automatically named with a timestamp and user ID.
+
+    ### Filters:
+    - **Date Range**: Specify date_from and date_to
+    - **Month/Year**: Filter by specific month and year
+    - **Category**: Filter by category ID
+    - **Payment Method**: Filter by payment method
+    - **Include Deleted**: Optionally include soft-deleted expenses
+
+    ### CSV Format:
+    The exported CSV includes the following columns:
+    - ID
+    - Date
+    - Amount
+    - Category
+    - Description
+    - Payment Method
+    - Created At
+    - Status (Active/Deleted)
+
+    ### Features:
+    - Automatic UTF-8 encoding
+    - Proper CSV escaping for special characters
+    - Filename format: `expenses_{user_id}_{timestamp}.csv`
+    - No limit on exported records
+
+    ### Use Cases:
+    - Backup expense data
+    - Import into spreadsheet applications
+    - Data analysis in Excel/Google Sheets
+    - Generate reports for accounting
     """
     # Get expenses based on filters
     if date_from and date_to:
@@ -141,25 +192,77 @@ async def export_expenses_to_csv(
 # EXPORT TO PDF
 # ============================================
 
-@router.get("/pdf")
+@router.get(
+    "/pdf",
+    summary="Export to PDF",
+    description="Generate a formatted PDF report of expenses",
+    response_description="PDF file download",
+    responses={
+        200: {
+            "description": "PDF report generated successfully",
+            "content": {"application/pdf": {}},
+        },
+        401: {"description": "Not authenticated"},
+        501: {"description": "ReportLab library not installed"},
+    },
+)
 async def export_expenses_to_pdf(
     # Date filters
-    date_from: Optional[date] = Query(None, description="Start date"),
-    date_to: Optional[date] = Query(None, description="End date"),
-    month: Optional[int] = Query(None, ge=1, le=12, description="Month"),
-    year: Optional[int] = Query(None, ge=2000, le=2100, description="Year"),
+    date_from: Optional[date] = Query(
+        None, description="Start date (YYYY-MM-DD)"
+    ),
+    date_to: Optional[date] = Query(
+        None, description="End date (YYYY-MM-DD)"
+    ),
+    month: Optional[int] = Query(
+        None, ge=1, le=12, description="Filter by month (1-12)"
+    ),
+    year: Optional[int] = Query(
+        None, ge=2000, le=2100, description="Filter by year"
+    ),
     current_user: User = Depends(get_current_verified_user),
     db: AsyncSession = Depends(get_db),
 ):
     """
-    Export expense report to PDF file
+    Export expense report to PDF file.
 
-    - Generates a formatted PDF report
-    - Includes summary statistics and expense list
-    - Requires reportlab library (optional dependency)
+    Generates a professionally formatted PDF report with expense details
+    and summary statistics.
 
-    Note: This is a basic implementation.
-    For production, install reportlab: pip install reportlab
+    ### Filters:
+    - **Date Range**: Specify date_from and date_to
+    - **Month/Year**: Filter by specific month and year
+    - **All Time**: No filters returns all expenses
+
+    ### PDF Contents:
+    1. **Header**: Report title with date period
+    2. **Summary Statistics**:
+       - Total number of expenses
+       - Total amount spent
+       - Average expense amount
+       - Minimum and maximum amounts
+    3. **Expense Details Table** (up to 100 most recent):
+       - Date
+       - Amount
+       - Category (truncated to 20 chars)
+       - Description (truncated to 30 chars)
+
+    ### Features:
+    - Professional table formatting with colors
+    - Automatic pagination for long lists
+    - Summary statistics calculated from all expenses
+    - Filename format: `expense_report_{user_id}_{timestamp}.pdf`
+    - Limited to 100 expenses in detail table
+
+    ### Requirements:
+    Requires `reportlab` library. If not installed, returns 501 status
+    with installation instructions.
+
+    ### Use Cases:
+    - Monthly expense reports
+    - Financial summaries for accounting
+    - Print-friendly expense documentation
+    - Share expense reports with others
     """
     try:
         from reportlab.lib import colors

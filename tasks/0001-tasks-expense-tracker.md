@@ -142,7 +142,10 @@
 
 ### T19: Documentación API
 - [x] T19.1: Configurar Swagger UI en /docs ✅
-- [ ] T19.2: Agregar descripciones detalladas a todos los endpoints
+- [x] T19.2: Agregar descripciones detalladas a todos los endpoints ✅
+  - Categories: 6 endpoints documentados
+  - Exports: 2 endpoints (CSV/PDF) documentados
+  - Todos con summary, description, response codes y use cases
 - [ ] T19.3: Agregar ejemplos de request/response
 - [ ] T19.4: Documentar códigos de error y respuestas
 
