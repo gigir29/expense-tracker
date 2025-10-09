@@ -155,10 +155,19 @@
   - Reutilizable en todos los endpoints
 
 ### T20: Frontend - Configuración Inicial
-- [ ] T20.1: Crear proyecto React con Vite (o Create React App)
-- [ ] T20.2: Instalar dependencias (React Router, Axios, Chart.js, TailwindCSS)
-- [ ] T20.3: Configurar estructura de carpetas (components, pages, services, utils)
-- [ ] T20.4: Configurar TailwindCSS para estilos
+- [x] T20.1: Crear proyecto React con Vite ✅
+- [x] T20.2: Instalar dependencias ✅
+  - React Router DOM
+  - Axios (HTTP client)
+  - Chart.js + React-ChartJS-2
+  - Headless UI + Heroicons
+  - date-fns
+- [x] T20.3: Estructura de carpetas creada ✅
+  - src/components, src/pages, src/services, src/utils, src/context
+- [x] T20.4: TailwindCSS configurado ✅
+  - tailwind.config.js con tema personalizado
+  - postcss.config.js
+  - Directivas @tailwind en index.css
 - [ ] T20.5: Crear componentes base (Button, Input, Card, Modal)
 
 ### T21: Frontend - Servicio API y Auth
