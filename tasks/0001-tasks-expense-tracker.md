@@ -192,7 +192,11 @@
   - AuthProvider con estado global
   - useAuth hook personalizado
   - Carga automática de usuario al iniciar
-- [ ] T21.6: Crear ProtectedRoute component
+- [x] T21.6: Crear ProtectedRoute component ✅
+  - Redirect a login si no autenticado
+  - Verificación de email opcional
+  - Loading state mientras verifica
+  - Preserva location para redirect después de login
 
 ### T22: Frontend - Páginas de Autenticación
 - [ ] T22.1: Crear página de Login (src/pages/Login.jsx)
