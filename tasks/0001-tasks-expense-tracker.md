@@ -146,8 +146,13 @@
   - Categories: 6 endpoints documentados
   - Exports: 2 endpoints (CSV/PDF) documentados
   - Todos con summary, description, response codes y use cases
-- [ ] T19.3: Agregar ejemplos de request/response
-- [ ] T19.4: Documentar códigos de error y respuestas
+- [x] T19.3: Agregar ejemplos de request/response ✅
+  - Ejemplos agregados en CategoryCreate, CategoryUpdate, CategoryResponse
+  - Múltiples ejemplos para mostrar casos de uso diferentes
+- [x] T19.4: Documentar códigos de error y respuestas ✅
+  - Schema común ErrorResponse, ValidationErrorResponse, MessageResponse
+  - COMMON_RESPONSES con ejemplos de errores 400, 401, 403, 404, 422, 500
+  - Reutilizable en todos los endpoints
 
 ### T20: Frontend - Configuración Inicial
 - [ ] T20.1: Crear proyecto React con Vite (o Create React App)

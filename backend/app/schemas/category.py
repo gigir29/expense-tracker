@@ -32,6 +32,23 @@ class CategoryCreate(CategoryBase):
     System categories cannot be created through the API
     """
 
+    model_config = {
+        "json_schema_extra": {
+            "examples": [
+                {
+                    "name": "Gym Membership",
+                    "color": "#FF5733",
+                    "icon": "fitness_center",
+                },
+                {
+                    "name": "Pet Care",
+                    "color": "#3498DB",
+                    "icon": "pets",
+                },
+            ]
+        }
+    }
+
     @field_validator("color")
     @classmethod
     def validate_color(cls, v: str) -> str:
@@ -72,6 +89,21 @@ class CategoryUpdate(BaseModel):
     color: Optional[str] = Field(None, max_length=7)
     icon: Optional[str] = Field(None, max_length=50)
 
+    model_config = {
+        "json_schema_extra": {
+            "examples": [
+                {
+                    "name": "Fitness & Sports",
+                    "color": "#27AE60",
+                },
+                {
+                    "color": "#E74C3C",
+                    "icon": "restaurant",
+                },
+            ]
+        }
+    }
+
     @field_validator("color")
     @classmethod
     def validate_color(cls, v: Optional[str]) -> Optional[str]:
@@ -95,15 +127,6 @@ class CategoryUpdate(BaseModel):
             return v
         return v
 
-    class Config:
-        json_schema_extra = {
-            "example": {
-                "name": "Updated Category Name",
-                "color": "#3498DB",
-                "icon": "new_icon",
-            }
-        }
-
 
 # ============================================
 # RESPONSE SCHEMAS
@@ -121,25 +144,38 @@ class CategoryResponse(CategoryBase):
     created_at: datetime
     updated_at: datetime
 
+    model_config = {
+        "from_attributes": True,
+        "json_schema_extra": {
+            "examples": [
+                {
+                    "id": 1,
+                    "name": "Food & Dining",
+                    "color": "#EF4444",
+                    "icon": "restaurant",
+                    "user_id": None,
+                    "is_system": True,
+                    "created_at": "2025-10-08T12:00:00Z",
+                    "updated_at": "2025-10-08T12:00:00Z",
+                },
+                {
+                    "id": 42,
+                    "name": "Gym Membership",
+                    "color": "#FF5733",
+                    "icon": "fitness_center",
+                    "user_id": 7,
+                    "is_system": False,
+                    "created_at": "2025-10-09T14:30:00Z",
+                    "updated_at": "2025-10-09T14:30:00Z",
+                },
+            ]
+        }
+    }
+
     @property
     def is_user_category(self) -> bool:
         """Check if this is a user category"""
         return not self.is_system and self.user_id is not None
-
-    class Config:
-        from_attributes = True
-        json_schema_extra = {
-            "example": {
-                "id": 1,
-                "name": "Food & Dining",
-                "color": "#EF4444",
-                "icon": "restaurant",
-                "user_id": None,
-                "is_system": True,
-                "created_at": "2025-10-08T12:00:00Z",
-                "updated_at": "2025-10-08T12:00:00Z",
-            }
-        }
 
 
 class CategoryWithExpenseCount(CategoryResponse):

@@ -1,5 +1,11 @@
 """Pydantic schemas for request/response validation"""
 
+from app.schemas.common import (
+    ErrorResponse,
+    ValidationErrorResponse,
+    MessageResponse,
+    COMMON_RESPONSES,
+)
 from app.schemas.user import (
     UserBase,
     UserRegister,
@@ -55,6 +61,11 @@ from app.schemas.report import (
 )
 
 __all__ = [
+    # Common schemas
+    "ErrorResponse",
+    "ValidationErrorResponse",
+    "MessageResponse",
+    "COMMON_RESPONSES",
     # User schemas
     "UserBase",
     "UserRegister",
