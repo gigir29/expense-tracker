@@ -141,7 +141,7 @@
 **Nota**: Cobertura global del 51% debido a endpoints pre-existentes sin tests (auth, expenses, reports pendientes). Los módulos implementados en T18 tienen cobertura adecuada.
 
 ### T19: Documentación API
-- [ ] T19.1: Configurar Swagger UI en /docs
+- [x] T19.1: Configurar Swagger UI en /docs ✅
 - [ ] T19.2: Agregar descripciones detalladas a todos los endpoints
 - [ ] T19.3: Agregar ejemplos de request/response
 - [ ] T19.4: Documentar códigos de error y respuestas

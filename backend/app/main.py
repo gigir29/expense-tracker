@@ -56,16 +56,92 @@ async def lifespan(app: FastAPI):
     logger.info("✅ Shutdown complete")
 
 
+# API metadata and documentation
+description = """
+## Expense Tracker API 🚀
+
+API para gestión y análisis de gastos personales con autenticación,
+categorización, reportes y exportación de datos.
+
+### Características principales:
+
+* **Autenticación** - Registro, login, verificación de email,
+  recuperación de contraseña
+* **Gestión de Gastos** - CRUD completo con soft-delete y filtros
+  avanzados
+* **Categorías** - Sistema de categorías predefinidas y personalizadas
+* **Reportes** - Análisis mensuales, estadísticas y comparativas
+* **Exportación** - Generación de reportes en CSV y PDF
+* **Rate Limiting** - Control de tasa de peticiones con Redis
+* **Caché** - Optimización de consultas frecuentes
+
+### Autenticación:
+
+La API utiliza JWT (JSON Web Tokens) para autenticación.
+Para acceder a endpoints protegidos:
+
+1. Registra un usuario en `/api/auth/register`
+2. Verifica el email con el token recibido
+3. Inicia sesión en `/api/auth/login` para obtener tokens
+4. Incluye el access token en el header: `Authorization: Bearer {token}`
+"""
+
+tags_metadata = [
+    {
+        "name": "Authentication",
+        "description": (
+            "Endpoints para registro, login, verificación de email " "y gestión de contraseñas."
+        ),
+    },
+    {
+        "name": "Categories",
+        "description": (
+            "Gestión de categorías de gastos. Incluye categorías " "del sistema y personalizadas."
+        ),
+    },
+    {
+        "name": "Expenses",
+        "description": (
+            "CRUD completo de gastos con filtros, soft-delete " "y resumen de estadísticas."
+        ),
+    },
+    {
+        "name": "Reports",
+        "description": (
+            "Reportes y análisis de gastos: mensuales, por categoría, "
+            "estadísticas y comparativas."
+        ),
+    },
+    {
+        "name": "Exports",
+        "description": ("Exportación de datos en formatos CSV y PDF " "con filtros configurables."),
+    },
+    {
+        "name": "Health",
+        "description": ("Endpoints para verificar el estado de la API " "y sus dependencias."),
+    },
+]
+
 # Create FastAPI application
 app = FastAPI(
     title=settings.APP_NAME,
-    description="API para gestión y análisis de gastos personales",
+    description=description,
     version=settings.APP_VERSION,
     docs_url="/docs",
     redoc_url="/redoc",
     openapi_url="/openapi.json",
+    openapi_tags=tags_metadata,
     lifespan=lifespan,
     debug=settings.DEBUG,
+    contact={
+        "name": "Expense Tracker API",
+        "url": "https://github.com/yourusername/expense-tracker",
+        "email": "support@expensetracker.com",
+    },
+    license_info={
+        "name": "MIT",
+        "url": "https://opensource.org/licenses/MIT",
+    },
 )
 
 
@@ -102,7 +178,7 @@ if settings.RATE_LIMIT_ENABLED:
 
 
 @app.exception_handler(404)
-async def not_found_handler(request, exc):
+async def not_found_handler(request, exc):  # noqa: ARG001
     """Handle 404 errors"""
     return JSONResponse(
         status_code=404, content={"detail": "Resource not found", "path": str(request.url.path)}
@@ -110,9 +186,9 @@ async def not_found_handler(request, exc):
 
 
 @app.exception_handler(500)
-async def internal_error_handler(request, exc):
+async def internal_error_handler(request, exc):  # noqa: ARG001
     """Handle 500 errors"""
-    logger.error(f"Internal server error: {exc}")
+    logger.error("Internal server error: %s", exc)
     return JSONResponse(
         status_code=500,
         content={"detail": "Internal server error", "message": "An unexpected error occurred"},
@@ -124,42 +200,70 @@ async def internal_error_handler(request, exc):
 # ============================================
 
 
-@app.get("/", tags=["Root"])
+@app.get(
+    "/",
+    tags=["Health"],
+    summary="Root endpoint",
+    response_description="API information and documentation links",
+)
 async def root():
     """
     Root endpoint - API information
+
+    Returns basic information about the API including:
+    - Application name and version
+    - Current environment
+    - Links to documentation
     """
     return {
-        "message": settings.APP_NAME,
+        "app_name": settings.APP_NAME,
         "version": settings.APP_VERSION,
         "environment": settings.ENVIRONMENT,
         "status": "running",
         "docs": "/docs",
         "redoc": "/redoc",
+        "openapi": "/openapi.json",
     }
 
 
-@app.get("/health", tags=["Health"])
+@app.get(
+    "/health",
+    tags=["Health"],
+    summary="Health check",
+    response_description="Health status of the API",
+)
 async def health_check():
     """
     Health check endpoint for monitoring
+
+    Returns the current health status of the API.
+    Can be used by load balancers and monitoring tools.
     """
     return {
         "status": "healthy",
         "version": settings.APP_VERSION,
         "environment": settings.ENVIRONMENT,
+        "timestamp": __import__("datetime").datetime.now().isoformat(),
     }
 
 
-@app.get("/api/health", tags=["Health"])
+@app.get(
+    "/api/health",
+    tags=["Health"],
+    summary="API health check",
+    response_description="Health status of the API endpoints",
+)
 async def api_health_check():
     """
     API Health check endpoint
+
+    Verifies that the API endpoints are accessible and functioning.
     """
     return {
         "status": "healthy",
         "api_version": settings.APP_VERSION,
         "message": "API is running",
+        "timestamp": __import__("datetime").datetime.now().isoformat(),
     }
 
 
