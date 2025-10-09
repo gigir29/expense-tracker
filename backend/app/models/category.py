@@ -60,16 +60,15 @@ class Category(Base):
         DateTime(timezone=True), nullable=False, server_default=func.now(), onupdate=func.now()
     )
 
-    # Relationships (will be uncommented as we create other models)
-    # user: Mapped[Optional["User"]] = relationship(
-    #     "User",
-    #     back_populates="categories"
-    # )
-    # expenses: Mapped[list["Expense"]] = relationship(
-    #     "Expense",
-    #     back_populates="category",
-    #     cascade="all, delete-orphan"
-    # )
+    # Relationships
+    user: Mapped[Optional["User"]] = relationship(
+        "User",
+        back_populates="categories"
+    )
+    expenses: Mapped[list["Expense"]] = relationship(
+        "Expense",
+        back_populates="category"
+    )
 
     def __repr__(self) -> str:
         """String representation of Category"""

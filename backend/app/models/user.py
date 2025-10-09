@@ -56,27 +56,26 @@ class User(Base):
         DateTime(timezone=True), nullable=False, server_default=func.now(), onupdate=func.now()
     )
 
-    # Relationships (will be uncommented as we create other models)
-    # expenses: Mapped[list["Expense"]] = relationship(
-    #     "Expense",
-    #     back_populates="user",
-    #     cascade="all, delete-orphan"
-    # )
-    # categories: Mapped[list["Category"]] = relationship(
-    #     "Category",
-    #     back_populates="user",
-    #     cascade="all, delete-orphan"
-    # )
-    # email_verification_tokens: Mapped[list["EmailVerificationToken"]] = relationship(
-    #     "EmailVerificationToken",
-    #     back_populates="user",
-    #     cascade="all, delete-orphan"
-    # )
-    # password_reset_tokens: Mapped[list["PasswordResetToken"]] = relationship(
-    #     "PasswordResetToken",
-    #     back_populates="user",
-    #     cascade="all, delete-orphan"
-    # )
+    # Relationships
+    expenses: Mapped[list["Expense"]] = relationship(
+        "Expense",
+        back_populates="user",
+        cascade="all, delete-orphan"
+    )
+    categories: Mapped[list["Category"]] = relationship(
+        "Category",
+        back_populates="user"
+    )
+    email_verification_tokens: Mapped[list["EmailVerificationToken"]] = relationship(
+        "EmailVerificationToken",
+        back_populates="user",
+        cascade="all, delete-orphan"
+    )
+    password_reset_tokens: Mapped[list["PasswordResetToken"]] = relationship(
+        "PasswordResetToken",
+        back_populates="user",
+        cascade="all, delete-orphan"
+    )
 
     def __repr__(self) -> str:
         """String representation of User"""

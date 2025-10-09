@@ -59,8 +59,8 @@ class PasswordResetToken(Base):
         DateTime(timezone=True), nullable=False, server_default=func.now()
     )
 
-    # Relationships (will be uncommented as we create other models)
-    # user: Mapped["User"] = relationship("User", back_populates="password_reset_tokens")
+    # Relationships
+    user: Mapped["User"] = relationship("User", back_populates="password_reset_tokens")
 
     def __repr__(self) -> str:
         """String representation of PasswordResetToken"""

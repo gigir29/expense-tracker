@@ -78,9 +78,9 @@ class Expense(Base):
         DateTime(timezone=True), nullable=True, default=None, index=True
     )
 
-    # Relationships (will be uncommented as we create other models)
-    # user: Mapped["User"] = relationship("User", back_populates="expenses")
-    # category: Mapped["Category"] = relationship("Category", back_populates="expenses")
+    # Relationships
+    user: Mapped["User"] = relationship("User", back_populates="expenses")
+    category: Mapped["Category"] = relationship("Category", back_populates="expenses")
 
     def __repr__(self) -> str:
         """String representation of Expense"""
