@@ -10,7 +10,6 @@ from app.core.redis import redis_client, make_cache_key
 from app.api.dependencies import (
     get_current_verified_user,
     PaginationParams,
-    verify_resource_ownership,
 )
 from app.crud import category as category_crud
 from app.schemas.category import (
@@ -30,22 +29,39 @@ router = APIRouter(prefix="/categories", tags=["Categories"])
 # LIST CATEGORIES
 # ============================================
 
-@router.get("", response_model=CategoryList)
+@router.get(
+    "",
+    response_model=CategoryList,
+    summary="List categories",
+    description="Get all categories accessible to the current user",
+    response_description="Paginated list of categories",
+)
 async def list_categories(
     include_system: bool = Query(
-        default=True, description="Include system categories"
+        default=True,
+        description="Include system-wide categories in the results"
     ),
     pagination: PaginationParams = Depends(),
     current_user: User = Depends(get_current_verified_user),
     db: AsyncSession = Depends(get_db),
 ):
     """
-    List all categories accessible to the user
+    List all categories accessible to the user.
 
-    - Returns system categories + user's custom categories
-    - Supports pagination
-    - Optional: include/exclude system categories
-    - Uses Redis cache for system categories
+    Returns a paginated list of categories including:
+    - **System categories**: Pre-defined categories available to all users
+    - **User categories**: Custom categories created by the current user
+
+    ### Features:
+    - Pagination support with configurable page size
+    - Option to exclude system categories
+    - Redis caching for system categories (1 hour TTL)
+    - Separate counts for system and user categories
+
+    ### Access Control:
+    - Requires authentication
+    - Only returns the current user's custom categories
+    - System categories are shared across all users
     """
     if include_system:
         # Try to get system categories from cache
@@ -155,18 +171,51 @@ async def list_categories_with_expense_counts(
 # ============================================
 
 
-@router.get("/search", response_model=list[CategoryResponse])
+@router.get(
+    "/search",
+    response_model=list[CategoryResponse],
+    summary="Search categories",
+    description="Search for categories by name",
+    response_description="List of matching categories",
+)
 async def search_categories(
-    q: str = Query(..., min_length=1, description="Search term"),
-    limit: int = Query(default=10, ge=1, le=50),
+    q: str = Query(
+        ...,
+        min_length=1,
+        description="Search term (minimum 1 character)"
+    ),
+    limit: int = Query(
+        default=10,
+        ge=1,
+        le=50,
+        description="Maximum number of results"
+    ),
     current_user: User = Depends(get_current_verified_user),
     db: AsyncSession = Depends(get_db),
 ):
     """
-    Search categories by name
+    Search categories by name.
 
-    - Searches in both system and user categories
-    - Returns matching categories
+    Performs a case-insensitive search across both system and user categories.
+
+    ### Features:
+    - Searches in category names
+    - Includes both system and user's custom categories
+    - Results are limited to prevent performance issues
+    - Case-insensitive matching
+
+    ### Parameters:
+    - **q**: Search term (minimum 1 character)
+    - **limit**: Maximum results (1-50, default 10)
+
+    ### Access Control:
+    - Requires authentication
+    - Returns system categories + user's own categories
+
+    ### Use Cases:
+    - Autocomplete in category selection
+    - Quick category lookup
+    - Category discovery
     """
     categories = await category_crud.search_categories(
         db=db, search_term=q, user_id=current_user.id, limit=limit
@@ -179,16 +228,41 @@ async def search_categories(
 # GET CATEGORY
 # ============================================
 
-@router.get("/{category_id}", response_model=CategoryResponse)
+@router.get(
+    "/{category_id}",
+    response_model=CategoryResponse,
+    summary="Get category",
+    description="Get a specific category by ID",
+    response_description="The requested category",
+    responses={
+        200: {"description": "Category found"},
+        401: {"description": "Not authenticated"},
+        404: {"description": "Category not found"},
+    },
+)
 async def get_category(
     category_id: int,
     current_user: User = Depends(get_current_verified_user),
     db: AsyncSession = Depends(get_db),
 ):
     """
-    Get a specific category by ID
+    Get a specific category by ID.
 
-    - Returns category if it's a system category or belongs to the user
+    Retrieves detailed information about a category.
+
+    ### Access Control:
+    - Returns category if it's a system category (available to all)
+    - Returns category if it belongs to the current user
+    - Returns 404 if category doesn't exist or user doesn't have access
+
+    ### Use Cases:
+    - View category details before creating expense
+    - Display category information in UI
+    - Verify category accessibility
+
+    ### Errors:
+    - **401**: Not authenticated
+    - **404**: Category not found or not accessible
     """
     category = await category_crud.get_by_id(
         db=db, category_id=category_id, user_id=current_user.id
@@ -211,6 +285,9 @@ async def get_category(
     "",
     response_model=CategoryResponse,
     status_code=status.HTTP_201_CREATED,
+    summary="Create category",
+    description="Create a new custom category for the current user",
+    response_description="The created category",
 )
 async def create_category(
     category_data: CategoryCreate,
@@ -218,10 +295,25 @@ async def create_category(
     db: AsyncSession = Depends(get_db),
 ):
     """
-    Create a new custom category
+    Create a new custom category.
 
-    - Only creates user-specific categories
-    - Category name must be unique for the user
+    Allows users to create personalized expense categories beyond the
+    system-defined ones.
+
+    ### Validation Rules:
+    - **Name**: 1-100 characters, must be unique for the user
+    - **Color**: Valid hex color code (e.g., #FF5733)
+    - **Icon**: Optional, max 50 characters
+
+    ### Business Rules:
+    - Category names must be unique per user
+    - Cannot create system categories through this endpoint
+    - Color and icon help with visual organization in the UI
+
+    ### Errors:
+    - **400**: Category with this name already exists
+    - **401**: Not authenticated
+    - **422**: Invalid input data
     """
     # Check if category name already exists for this user
     existing = await category_crud.exists_by_name(
@@ -250,7 +342,13 @@ async def create_category(
 # UPDATE CATEGORY
 # ============================================
 
-@router.put("/{category_id}", response_model=CategoryResponse)
+@router.put(
+    "/{category_id}",
+    response_model=CategoryResponse,
+    summary="Update category",
+    description="Update a custom category owned by the current user",
+    response_description="The updated category",
+)
 async def update_category(
     category_id: int,
     category_data: CategoryUpdate,
@@ -258,10 +356,25 @@ async def update_category(
     db: AsyncSession = Depends(get_db),
 ):
     """
-    Update a custom category
+    Update a custom category.
 
-    - Only user's own categories can be updated
+    Allows modification of category properties including name, color, and icon.
+
+    ### Access Control:
+    - Only the category owner can update it
     - System categories cannot be modified
+    - Returns 404 if category doesn't exist or isn't owned by user
+
+    ### Updatable Fields:
+    - **Name**: 1-100 characters, must be unique for the user
+    - **Color**: Valid hex color code
+    - **Icon**: Optional icon identifier
+
+    ### Errors:
+    - **400**: New name conflicts with existing category
+    - **401**: Not authenticated
+    - **404**: Category not found or not owned by user
+    - **422**: Invalid input data
     """
     # Get category
     category = await category_crud.get_by_id(db=db, category_id=category_id)
@@ -279,7 +392,8 @@ async def update_category(
             detail="System categories cannot be modified",
         )
 
-    # Verify ownership (return 404 instead of 403 to not reveal category exists)
+    # Verify ownership (return 404 instead of 403 to not reveal
+    # category exists)
     if category.user_id != current_user.id:
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND,
@@ -310,18 +424,42 @@ async def update_category(
 # DELETE CATEGORY
 # ============================================
 
-@router.delete("/{category_id}", status_code=status.HTTP_204_NO_CONTENT)
+@router.delete(
+    "/{category_id}",
+    status_code=status.HTTP_204_NO_CONTENT,
+    summary="Delete category",
+    description="Delete a custom category owned by the current user",
+    responses={
+        204: {"description": "Category deleted successfully"},
+        400: {"description": "Category has associated expenses"},
+        401: {"description": "Not authenticated"},
+        404: {"description": "Category not found"},
+    },
+)
 async def delete_category(
     category_id: int,
     current_user: User = Depends(get_current_verified_user),
     db: AsyncSession = Depends(get_db),
 ):
     """
-    Delete a custom category
+    Delete a custom category.
 
-    - Only user's own categories can be deleted
+    Permanently removes a user-created category from the system.
+
+    ### Access Control:
+    - Only the category owner can delete it
     - System categories cannot be deleted
-    - Will fail if category has associated expenses
+    - Returns 404 if category doesn't exist or isn't owned by user
+
+    ### Business Rules:
+    - Cannot delete categories with associated expenses
+    - Must reassign or delete expenses before deleting category
+    - Deletion is permanent and cannot be undone
+
+    ### Errors:
+    - **400**: Category has associated expenses
+    - **401**: Not authenticated
+    - **404**: Category not found or not owned by user
     """
     # Get category
     category = await category_crud.get_by_id(db=db, category_id=category_id)
@@ -339,7 +477,8 @@ async def delete_category(
             detail="System categories cannot be deleted",
         )
 
-    # Verify ownership (return 404 instead of 403 to not reveal category exists)
+    # Verify ownership (return 404 instead of 403 to not reveal
+    # category exists)
     if category.user_id != current_user.id:
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND,
