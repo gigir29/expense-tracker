@@ -175,11 +175,23 @@
   - Modal (Headless UI, sizes, transitions, close button)
 
 ### T21: Frontend - Servicio API y Auth
-- [ ] T21.1: Crear servicio de API con Axios (src/services/api.js)
-- [ ] T21.2: Implementar interceptores para tokens JWT
-- [ ] T21.3: Crear servicio de autenticación (src/services/auth.js)
-- [ ] T21.4: Implementar manejo de tokens en localStorage
-- [ ] T21.5: Crear context de autenticación (AuthContext)
+- [x] T21.1: Crear servicio de API con Axios ✅
+  - Instancia axios con baseURL, timeout, headers
+  - Helper functions: handleApiError, isAuthenticated, getStoredUser
+- [x] T21.2: Implementar interceptores para tokens JWT ✅
+  - Request: añade token automáticamente
+  - Response: refresh token automático en 401
+- [x] T21.3: Crear servicio de autenticación ✅
+  - Login, register, logout, getCurrentUser
+  - Verify email, resend verification
+  - Password reset/change
+- [x] T21.4: Implementar manejo de tokens en localStorage ✅
+  - Almacenamiento de access_token, refresh_token, user
+  - Limpieza automática en logout/error
+- [x] T21.5: Crear context de autenticación (AuthContext) ✅
+  - AuthProvider con estado global
+  - useAuth hook personalizado
+  - Carga automática de usuario al iniciar
 - [ ] T21.6: Crear ProtectedRoute component
 
 ### T22: Frontend - Páginas de Autenticación
