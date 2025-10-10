@@ -482,10 +482,63 @@ Características:
 T26 Complete: Gestión completa de categorías con selector de color! 🎨
 
 ### T27: Frontend - Perfil de Usuario
-- [ ] T27.1: Crear página de perfil (src/pages/Profile.jsx)
-- [ ] T27.2: Crear formulario de actualización de datos
-- [ ] T27.3: Implementar cambio de configuraciones (moneda, timezone)
-- [ ] T27.4: Mostrar información de la cuenta
+- [x] T27.1: Crear página de perfil ✅
+  - Layout completo con tabs/sidebar
+  - 4 secciones: Personal Info, Settings, Security, Account
+  - Navigation con iconos
+  - Sticky sidebar en desktop
+  - Responsive design (columnas en mobile, sidebar en desktop)
+- [x] T27.2: Crear formulario de actualización de datos ✅
+  - Personal Info form:
+    * Full name input
+    * Email (read-only con helper text)
+    * Phone number input
+    * Save button con loading state
+  - Validación y mensajes de éxito/error
+  - Integration con AuthContext
+- [x] T27.3: Implementar cambio de configuraciones ✅
+  - Settings form:
+    * Currency selector con 8 monedas principales
+    * Timezone selector con 12 zonas horarias
+    * Save settings button
+  - Dropdowns con opciones completas
+  - Formateo de moneda: USD, EUR, GBP, CAD, AUD, JPY, MXN, BRL
+  - Zonas horarias de América, Europa, Asia, Australia
+- [x] T27.4: Mostrar información de la cuenta ✅
+  - Account Info section:
+    * Account ID
+    * Email
+    * Email verification status (badge verde/amarillo)
+    * Account status (Active/Inactive badge)
+    * Member since (formatted date)
+    * Last updated (formatted date)
+  - Danger Zone section:
+    * Delete account warning
+    * Red-themed styling
+    * Confirmation message
+- [x] T27.5: Implementar cambio de contraseña ✅
+  - Security form:
+    * Current password input
+    * New password input (min 8 chars)
+    * Confirm password input
+    * Validation: passwords match, minimum length
+    * Change password button
+  - Integration con authService.changePassword
+  - Clear form after success
+  - Error handling
+
+Características:
+- Tab navigation con active state
+- Success/error message alerts
+- Form validation
+- Loading states en todos los forms
+- date-fns para formateo de fechas
+- Badges con colores (verified, active, etc)
+- Helper texts informativos
+- Disabled inputs donde corresponde
+- Responsive tabs (horizontal en mobile, vertical en desktop)
+
+T27 Complete: Perfil de usuario completo con configuración! 👤
 
 ### T28: Frontend - UX y Polish
 - [ ] T28.1: Implementar loading states en todas las páginas
