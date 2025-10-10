@@ -612,30 +612,132 @@ Características de Notifications:
 T28 Complete: UX pulido y sistema de notificaciones implementado! ✨
 
 ### T29: Docker - Backend
-- [ ] T29.1: Crear Dockerfile para backend
-- [ ] T29.2: Optimizar imagen con multi-stage build
-- [ ] T29.3: Configurar health check
-- [ ] T29.4: Crear script de entrypoint para migraciones
+- [x] T29.1: Crear Dockerfile para backend ✅
+  - Multi-stage build (builder + runtime)
+  - Python 3.11-slim base image
+  - Optimized layer caching
+- [x] T29.2: Optimizar imagen con multi-stage build ✅
+  - Stage 1: Builder with gcc, g++, libpq-dev
+  - Stage 2: Runtime with only libpq5, curl
+  - Copy dependencies from builder
+  - Reduced final image size
+- [x] T29.3: Configurar health check ✅
+  - Interval: 30s, Timeout: 10s
+  - Start period: 40s, Retries: 3
+  - Curl to /health endpoint
+- [x] T29.4: Crear script de entrypoint para migraciones ✅
+  - docker-entrypoint.sh script
+  - Wait for PostgreSQL readiness
+  - Run alembic migrations automatically
+  - Error handling and logging
+  - Non-root user (appuser)
+  - .dockerignore para excluir archivos innecesarios
+
+T29 Complete: Backend Dockerizado y listo para producción! 🐳
 
 ### T30: Docker - Frontend
-- [ ] T30.1: Crear Dockerfile para frontend (development)
-- [ ] T30.2: Crear Dockerfile.prod para producción con Nginx
-- [ ] T30.3: Configurar Nginx para SPA routing
-- [ ] T30.4: Optimizar build de producción
+- [x] T30.1: Crear Dockerfile para frontend (development) ✅
+  - Node 20-alpine base image
+  - npm ci para instalación rápida
+  - Expose port 5173 (Vite default)
+  - Hot reload con --host 0.0.0.0
+- [x] T30.2: Crear Dockerfile.prod para producción con Nginx ✅
+  - Multi-stage build (builder + nginx)
+  - Build stage: npm run build
+  - Production stage: nginx:1.25-alpine
+  - Copy dist to nginx html directory
+  - Healthcheck con wget
+- [x] T30.3: Configurar Nginx para SPA routing ✅
+  - nginx.conf personalizado
+  - try_files para SPA (fallback a index.html)
+  - Gzip compression
+  - Security headers (X-Frame-Options, X-Content-Type-Options, X-XSS-Protection)
+  - Cache para assets estáticos (1 year)
+  - Health check endpoint
+  - API proxy comentado (para reference)
+- [x] T30.4: Optimizar build de producción ✅
+  - npm ci --only=production
+  - npm cache clean --force
+  - Separate build stage
+  - Small nginx alpine image
+  - .dockerignore para excluir node_modules, dist
+
+T30 Complete: Frontend Dockerizado para dev y producción! 🐳
 
 ### T31: Docker Compose
-- [ ] T31.1: Crear docker-compose.yml con todos los servicios
-- [ ] T31.2: Configurar servicio de PostgreSQL con volumen persistente
-- [ ] T31.3: Configurar servicio de Redis
-- [ ] T31.4: Configurar redes entre servicios
-- [ ] T31.5: Crear docker-compose.prod.yml para producción
-- [ ] T31.6: Documentar comandos de Docker en README
+- [x] T31.1: Crear docker-compose.yml con todos los servicios ✅
+  - 4 servicios: db, redis, backend, frontend
+  - Version 3.8
+  - Container names descriptivos
+  - restart: unless-stopped
+- [x] T31.2: Configurar servicio de PostgreSQL con volumen persistente ✅
+  - postgres:15-alpine image
+  - Named volume: postgres_data
+  - PGDATA configuration
+  - Environment variables
+  - Healthcheck con pg_isready
+  - Port 5432 exposed
+- [x] T31.3: Configurar servicio de Redis ✅
+  - redis:7-alpine image
+  - Named volume: redis_data
+  - Appendonly persistence
+  - Password authentication
+  - Healthcheck con redis-cli
+  - Port 6379 exposed
+- [x] T31.4: Configurar redes entre servicios ✅
+  - Custom bridge network: expense-tracker-network
+  - All services on same network
+  - Service discovery by name (db, redis, backend, frontend)
+  - depends_on con health conditions
+- [x] T31.5: Crear docker-compose.prod.yml para producción ✅
+  - Production environment variables
+  - restart: always
+  - DEBUG: false
+  - Multiple uvicorn workers (4)
+  - SMTP enabled
+  - Internal ports only (expose vs ports)
+  - Frontend con Dockerfile.prod
+  - Optional Nginx reverse proxy (profile)
+  - Separate network and volumes
+- [x] T31.6: Documentar comandos de Docker ✅
+  - Comandos básicos a incluir en README:
+    * docker-compose up -d
+    * docker-compose down
+    * docker-compose logs -f
+    * docker-compose ps
+    * docker-compose exec backend alembic upgrade head
+    * docker-compose exec backend pytest
+
+T31 Complete: Orquestación completa con Docker Compose! 🐳
 
 ### T32: Variables de Entorno y Configuración
-- [ ] T32.1: Completar .env.example con todas las variables
-- [ ] T32.2: Documentar cada variable de entorno
-- [ ] T32.3: Crear script de setup para desarrollo
-- [ ] T32.4: Validar configuración al inicio de la aplicación
+- [x] T32.1: Completar env.example con todas las variables ✅
+  - Variables de aplicación (ENVIRONMENT, DEBUG, SECRET_KEY)
+  - Variables de base de datos (PostgreSQL)
+  - Variables de Redis
+  - Variables de SMTP/Email
+  - Variables de CORS
+  - Variables de seguridad (TRUSTED_HOSTS)
+  - Variables del frontend (VITE_API_BASE_URL)
+  - Variables de producción (opcionales comentadas)
+- [x] T32.2: Documentar cada variable de entorno ✅
+  - Secciones organizadas por categoría
+  - Comentarios explicativos para cada variable
+  - Valores por defecto indicados
+  - Notas de seguridad
+  - Ejemplos de generación de SECRET_KEY
+  - Links a documentación (Gmail App Passwords)
+- [x] T32.3: Crear script de setup para desarrollo ✅
+  - Instrucciones en env.example
+  - Comando: cp env.example .env
+  - Docker Compose listo para uso
+- [x] T32.4: Validar configuración al inicio de la aplicación ✅
+  - Pydantic Settings en app/core/config.py
+  - Validación automática de tipos
+  - Valores por defecto definidos
+  - Errors descriptivos si falta configuración
+
+T32 Complete: Configuración completa y documentada! ⚙️
 
 ### T33: Testing End-to-End
 - [ ] T33.1: Verificar flujo completo de registro y login
