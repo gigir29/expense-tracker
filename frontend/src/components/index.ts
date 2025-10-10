@@ -7,4 +7,8 @@ export { default as StatsCard } from './StatsCard';
 export { default as RecentExpenses } from './RecentExpenses';
 export { default as CategoryPieChart } from './CategoryPieChart';
 export { default as MonthlyTrendChart } from './MonthlyTrendChart';
+export { default as ExpenseTable } from './ExpenseTable';
+export { default as ExpenseFilters } from './ExpenseFilters';
+export { default as Pagination } from './Pagination';
+export { default as ExpenseForm } from './ExpenseForm';
 

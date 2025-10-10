@@ -279,13 +279,67 @@ Características adicionales:
 T23 Complete: Dashboard funcional con estadísticas y gráficos! 🎉
 
 ### T24: Frontend - Gestión de Gastos
-- [ ] T24.1: Crear página de lista de gastos (src/pages/Expenses.jsx)
-- [ ] T24.2: Crear componente de tabla de gastos con paginación
-- [ ] T24.3: Crear componente de filtros (fecha, categoría, monto)
-- [ ] T24.4: Crear modal/página para agregar gasto
-- [ ] T24.5: Crear modal/página para editar gasto
-- [ ] T24.6: Implementar confirmación de eliminación
-- [ ] T24.7: Implementar búsqueda y filtrado en tiempo real
+- [x] T24.1: Crear página de lista de gastos ✅
+  - Layout completo con header y navegación
+  - Integración con filtros y tabla
+  - Modals para add/edit/delete
+  - Manejo de estados y errores
+- [x] T24.2: Crear componente de tabla de gastos con paginación ✅
+  - ExpenseTable con todas las columnas
+  - Loading skeleton con 5 placeholders
+  - Empty state con CTA
+  - Actions: edit, delete, restore
+  - Indicador visual de gastos eliminados
+  - Badges de categoría con colores
+  - Formateo de fechas y moneda
+- [x] T24.3: Crear componente de filtros ✅
+  - ExpenseFilters con 7 filtros disponibles
+  - Search por descripción
+  - Date range (from/to)
+  - Category dropdown
+  - Payment method dropdown
+  - Amount range (min/max)
+  - Collapsible UI con contador de filtros activos
+  - Debounce de 500ms en cambios
+  - Reset button
+- [x] T24.4: Crear modal para agregar gasto ✅
+  - ExpenseForm en Modal
+  - Validación completa
+  - Categorías y métodos de pago
+  - Loading state en submit
+- [x] T24.5: Crear modal para editar gasto ✅
+  - ExpenseForm con initialData
+  - Pre-populate con datos existentes
+  - Mismas validaciones que add
+- [x] T24.6: Implementar confirmación de eliminación ✅
+  - Modal de confirmación
+  - Preview del gasto a eliminar
+  - Soft delete (recuperable)
+  - Loading state
+- [x] T24.7: Implementar búsqueda y filtrado en tiempo real ✅
+  - Debounce de 500ms
+  - Reset automático a página 1
+  - Sincronización con API
+  - Loading states durante filtrado
+
+Componentes Creados:
+- ExpenseTable.tsx - Tabla responsive con acciones
+- ExpenseFilters.tsx - Panel de filtros avanzados
+- ExpenseForm.tsx - Formulario add/edit
+- Pagination.tsx - Paginación inteligente
+- Expenses.tsx - Página principal completa
+
+Características:
+- CRUD completo (Create, Read, Update, Delete, Restore)
+- Paginación con info detallada
+- Filtros avanzados con 7 opciones
+- Validación en tiempo real
+- Estados de carga y error
+- Responsive design
+- TypeScript types completos
+- Accessibility labels (htmlFor)
+
+T24 Complete: Gestión completa de gastos lista! 🎉
 
 ### T25: Frontend - Reportes
 - [ ] T25.1: Crear página de Reportes (src/pages/Reports.jsx)
