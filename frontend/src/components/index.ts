@@ -14,4 +14,7 @@ export { default as ExpenseForm } from './ExpenseForm';
 export { default as MonthlyReportCard } from './MonthlyReportCard';
 export { default as MonthComparisonChart } from './MonthComparisonChart';
 export { default as ReportFilters } from './ReportFilters';
+export { default as ColorPicker } from './ColorPicker';
+export { default as CategoryList } from './CategoryList';
+export { default as CategoryForm } from './CategoryForm';
 
