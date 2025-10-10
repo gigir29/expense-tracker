@@ -342,13 +342,71 @@ Características:
 T24 Complete: Gestión completa de gastos lista! 🎉
 
 ### T25: Frontend - Reportes
-- [ ] T25.1: Crear página de Reportes (src/pages/Reports.jsx)
-- [ ] T25.2: Crear sección de reporte mensual
-- [ ] T25.3: Crear sección de comparación entre meses
-- [ ] T25.4: Crear filtros personalizados de reportes
-- [ ] T25.5: Implementar visualizaciones con Chart.js
-- [ ] T25.6: Crear botones de exportación (CSV, PDF)
-- [ ] T25.7: Implementar descarga de archivos
+- [x] T25.1: Crear página de Reportes ✅
+  - Layout completo con header
+  - Back to dashboard navigation
+  - Export buttons (CSV/PDF) in header
+  - Integration con ReportFilters component
+  - Estados: loading, error, empty
+  - 3 tipos de reportes: monthly, custom, comparison
+- [x] T25.2: Crear sección de reporte mensual ✅
+  - MonthlyReportCard component
+  - Summary stats: total spent, total expenses, average
+  - Breakdown by category con colores
+  - Breakdown by payment method
+  - Formateo de moneda y porcentajes
+- [x] T25.3: Crear sección de comparación entre meses ✅
+  - MonthComparisonChart component
+  - Bar chart con Chart.js (current vs previous period)
+  - Lista de cambios con badges (↑/↓ con porcentaje)
+  - Color coding: red (increase), green (decrease), gray (no change)
+  - Tooltips con valores formateados
+- [x] T25.4: Crear filtros personalizados de reportes ✅
+  - ReportFilters component
+  - Quick filters: This Month, Last Month, Last 3/6 Months
+  - Report type selector: Monthly, Custom Range, Comparison
+  - Monthly report fields: month + year dropdowns
+  - Custom range fields: date from/to pickers
+  - Generate report button
+  - Valores predeterminados inteligentes
+- [x] T25.5: Implementar visualizaciones con Chart.js ✅
+  - Bar chart para comparación mensual
+  - Pie chart reutilizado de Dashboard
+  - Configuración de tooltips customizados
+  - Formateo de moneda en ejes
+  - Colores consistentes con el tema
+  - Responsive charts
+- [x] T25.6: Crear botones de exportación (CSV, PDF) ✅
+  - Export CSV button con icono
+  - Export PDF button con icono (primary)
+  - Loading states durante exportación
+  - Disabled cuando no hay datos
+  - Manejo de errores
+- [x] T25.7: Implementar descarga de archivos ✅
+  - Función handleExportCSV
+  - Función handleExportPDF
+  - Conversión de Blob a download link
+  - Nombres de archivo con fecha actual
+  - Cleanup de URLs temporales
+  - Parámetros de fecha según tipo de reporte
+
+Componentes Creados:
+- MonthlyReportCard.tsx - Reporte mensual detallado
+- MonthComparisonChart.tsx - Comparación gráfica
+- ReportFilters.tsx - Panel de filtros con quick actions
+- Reports.tsx - Página principal de reportes
+
+Características:
+- 3 tipos de reportes con visualizaciones diferentes
+- Quick filters para acceso rápido
+- Exportación CSV/PDF funcional
+- Integración completa con API
+- Estados de carga y error
+- Responsive design
+- TypeScript completo
+- Formateo de moneda internacionalizado
+
+T25 Complete: Sistema de reportes completo con exportación! 🎉
 
 ### T26: Frontend - Categorías
 - [ ] T26.1: Crear página de gestión de categorías (src/pages/Categories.jsx)

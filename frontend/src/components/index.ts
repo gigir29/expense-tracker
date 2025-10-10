@@ -11,4 +11,7 @@ export { default as ExpenseTable } from './ExpenseTable';
 export { default as ExpenseFilters } from './ExpenseFilters';
 export { default as Pagination } from './Pagination';
 export { default as ExpenseForm } from './ExpenseForm';
+export { default as MonthlyReportCard } from './MonthlyReportCard';
+export { default as MonthComparisonChart } from './MonthComparisonChart';
+export { default as ReportFilters } from './ReportFilters';
 
