@@ -1,14 +1,16 @@
 import api, { handleApiError } from './api';
-import { Category } from './categories';
+import type { Category } from './categories';
 
 // Types
-export enum PaymentMethod {
-  CASH = 'Cash',
-  CREDIT_CARD = 'Credit Card',
-  DEBIT_CARD = 'Debit Card',
-  BANK_TRANSFER = 'Bank Transfer',
-  OTHER = 'Other',
-}
+export const PaymentMethod = {
+  CASH: 'Cash',
+  CREDIT_CARD: 'Credit Card',
+  DEBIT_CARD: 'Debit Card',
+  BANK_TRANSFER: 'Bank Transfer',
+  OTHER: 'Other',
+} as const;
+
+export type PaymentMethod = typeof PaymentMethod[keyof typeof PaymentMethod];
 
 export interface Expense {
   id: number;
