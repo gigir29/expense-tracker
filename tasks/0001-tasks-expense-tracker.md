@@ -541,12 +541,75 @@ Características:
 T27 Complete: Perfil de usuario completo con configuración! 👤
 
 ### T28: Frontend - UX y Polish
-- [ ] T28.1: Implementar loading states en todas las páginas
-- [ ] T28.2: Implementar manejo de errores global con toast/notifications
-- [ ] T28.3: Agregar animaciones y transiciones suaves
-- [ ] T28.4: Optimizar responsive design para móviles
-- [ ] T28.5: Implementar skeleton loaders
-- [ ] T28.6: Agregar feedback visual para todas las acciones
+- [x] T28.1: Implementar loading states en todas las páginas ✅
+  - Loading states ya implementados en todos los forms
+  - Spinners en botones con isLoading prop
+  - Skeleton loaders en Dashboard, CategoryList, ExpenseTable
+- [x] T28.2: Implementar manejo de errores global con toast/notifications ✅
+  - NotificationContext con Provider
+  - NotificationToast component con 4 tipos:
+    * Success (green)
+    * Error (red)
+    * Warning (yellow)
+    * Info (blue)
+  - Auto-dismiss después de 5 segundos (configurable)
+  - Animaciones slide-in/slide-out
+  - useNotification hook para acceso fácil
+  - Métodos helper: success(), error(), warning(), info()
+- [x] T28.3: Agregar animaciones y transiciones suaves ✅
+  - Transitions en todos los botones y links (hover effects)
+  - Toast animations (slide-in from right, fade)
+  - Smooth color transitions
+  - Hover scale effects en ColorPicker
+  - Active states con transitions
+- [x] T28.4: Optimizar responsive design para móviles ✅
+  - AppLayout con navbar responsive
+  - Mobile menu hamburguer
+  - Grids responsive en todas las páginas (1/2/3 columnas)
+  - Tabs verticales en desktop, horizontales en mobile
+  - Stack layouts en mobile
+- [x] T28.5: Implementar skeleton loaders ✅
+  - Dashboard: stats cards placeholder
+  - CategoryList: 2 secciones con 6 items cada una
+  - ExpenseTable: 5 rows skeleton
+  - RecentExpenses: 5 items skeleton
+  - Animated pulse effect
+- [x] T28.6: Agregar feedback visual para todas las acciones ✅
+  - Toasts para success/error en operaciones
+  - Loading spinners en todos los buttons
+  - Disabled states
+  - Hover effects
+  - Active/selected states
+  - Badge indicators (verified, active, etc)
+
+Componentes Nuevos Creados:
+- NotificationContext.tsx - Context global para notificaciones
+- NotificationToast.tsx - Component de toast con animaciones
+- AppLayout.tsx - Layout unificado con navbar
+
+Características del AppLayout:
+- Navbar sticky con logo y navegación
+- Desktop: Links horizontales + user dropdown menu
+- Mobile: Hamburger menu con full navigation
+- User avatar con iniciales
+- Active link highlighting
+- Smooth transitions entre páginas
+- Logout functionality
+- Profile link
+- Responsive breakpoints (md: 768px)
+
+Características de Notifications:
+- 4 tipos con colores distintivos
+- Icons personalizados por tipo
+- Auto-dismiss configurable
+- Close button manual
+- Stack de múltiples notificaciones
+- Positioned fixed top-right
+- Z-index alto para visibility
+- Smooth animations
+- useMemo para optimización
+
+T28 Complete: UX pulido y sistema de notificaciones implementado! ✨
 
 ### T29: Docker - Backend
 - [ ] T29.1: Crear Dockerfile para backend
