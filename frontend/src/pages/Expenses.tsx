@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { useNotification } from '../context/NotificationContext';
+import { ConfirmModal } from '../components';
 import expenseService from '../services/expenses';
 import categoryService from '../services/categories';
 
@@ -31,6 +32,17 @@ export default function Expenses() {
   const [categories, setCategories] = useState<Category[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+
+  // Delete confirmation modal
+  const [deleteModal, setDeleteModal] = useState<{
+    isOpen: boolean;
+    expenseId: number | null;
+    expenseDescription: string;
+  }>({
+    isOpen: false,
+    expenseId: null,
+    expenseDescription: '',
+  });
 
   // Pagination
   const [currentPage, setCurrentPage] = useState(1);
@@ -87,15 +99,30 @@ export default function Expenses() {
     }
   };
 
-  const handleDeleteExpense = async (id: number) => {
-    if (!confirm('Are you sure you want to delete this expense?')) {
-      return;
-    }
+  const openDeleteModal = (id: number, description: string) => {
+    setDeleteModal({
+      isOpen: true,
+      expenseId: id,
+      expenseDescription: description,
+    });
+  };
+
+  const closeDeleteModal = () => {
+    setDeleteModal({
+      isOpen: false,
+      expenseId: null,
+      expenseDescription: '',
+    });
+  };
+
+  const handleDeleteExpense = async () => {
+    if (!deleteModal.expenseId) return;
 
     try {
-      await expenseService.delete(id);
+      await expenseService.delete(deleteModal.expenseId);
       success('Expense deleted successfully');
       loadExpenses();
+      closeDeleteModal();
     } catch (err: any) {
       console.error('Failed to delete expense:', err);
       notifyError(err.message || 'Failed to delete expense');
@@ -276,15 +303,15 @@ export default function Expenses() {
                   <td className="expense-date">
                     {formatDate(expense.date)}
                   </td>
-                  <td className="expense-actions">
-                    <button
-                      onClick={() => handleDeleteExpense(expense.id)}
-                      className="btn-danger btn-sm"
-                      title="Delete expense"
-                    >
-                      🗑️
-                    </button>
-                  </td>
+                         <td className="expense-actions">
+                           <button
+                             onClick={() => openDeleteModal(expense.id, expense.description || 'this expense')}
+                             className="btn-danger btn-sm"
+                             title="Delete expense"
+                           >
+                             🗑️
+                           </button>
+                         </td>
                 </tr>
               ))}
             </tbody>
@@ -328,6 +355,18 @@ export default function Expenses() {
           </div>
         </div>
       )}
+
+      {/* Delete Confirmation Modal */}
+      <ConfirmModal
+        isOpen={deleteModal.isOpen}
+        onClose={closeDeleteModal}
+        onConfirm={handleDeleteExpense}
+        title="Delete Expense"
+        message={`Are you sure you want to delete "${deleteModal.expenseDescription}"? This action cannot be undone.`}
+        confirmText="Delete"
+        cancelText="Cancel"
+        type="danger"
+      />
     </div>
   );
 }
