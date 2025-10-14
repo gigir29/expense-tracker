@@ -32,8 +32,8 @@ class CategoryCreate(CategoryBase):
     System categories cannot be created through the API
     """
 
-    model_config = {
-        "json_schema_extra": {
+    class Config:
+        json_schema_extra = {
             "examples": [
                 {
                     "name": "Gym Membership",
@@ -47,7 +47,6 @@ class CategoryCreate(CategoryBase):
                 },
             ]
         }
-    }
 
     @field_validator("color")
     @classmethod

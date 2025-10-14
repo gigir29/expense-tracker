@@ -1,250 +1,165 @@
-import { useState, FormEvent } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
-import { useAuth } from '../context/AuthContext';
-import { Button, Input, Card } from '../components';
+import React, { useState } from 'react';
+import { Link } from 'react-router-dom';
 
 export default function Register() {
-  const navigate = useNavigate();
-  const { register } = useAuth();
-
   const [formData, setFormData] = useState({
+    full_name: '',
     email: '',
     password: '',
-    confirmPassword: '',
-    full_name: '',
-    phone: '',
+    confirm_password: '',
   });
-  const [errors, setErrors] = useState<Record<string, string>>({});
+  const [showPassword, setShowPassword] = useState(false);
+  const [showConfirmPassword, setShowConfirmPassword] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
-  const [apiError, setApiError] = useState('');
-  const [success, setSuccess] = useState(false);
 
-  const validateForm = (): boolean => {
-    const newErrors: Record<string, string> = {};
-
-    // Full name validation
-    if (!formData.full_name.trim()) {
-      newErrors.full_name = 'Full name is required';
-    } else if (formData.full_name.trim().length < 2) {
-      newErrors.full_name = 'Name must be at least 2 characters';
-    }
-
-    // Email validation
-    if (!formData.email) {
-      newErrors.email = 'Email is required';
-    } else if (!/\S+@\S+\.\S+/.test(formData.email)) {
-      newErrors.email = 'Email is invalid';
-    }
-
-    // Password validation
-    if (!formData.password) {
-      newErrors.password = 'Password is required';
-    } else if (formData.password.length < 8) {
-      newErrors.password = 'Password must be at least 8 characters';
-    } else if (!/(?=.*[a-z])(?=.*[A-Z])(?=.*\d)/.test(formData.password)) {
-      newErrors.password =
-        'Password must contain uppercase, lowercase, and number';
-    }
-
-    // Confirm password validation
-    if (!formData.confirmPassword) {
-      newErrors.confirmPassword = 'Please confirm your password';
-    } else if (formData.password !== formData.confirmPassword) {
-      newErrors.confirmPassword = 'Passwords do not match';
-    }
-
-    // Phone validation (optional)
-    if (formData.phone && !/^\+?[\d\s-()]+$/.test(formData.phone)) {
-      newErrors.phone = 'Phone number is invalid';
-    }
-
-    setErrors(newErrors);
-    return Object.keys(newErrors).length === 0;
-  };
-
-  const handleSubmit = async (e: FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    setApiError('');
-
-    if (!validateForm()) {
+    
+    if (formData.password !== formData.confirm_password) {
+      alert('Las contraseñas no coinciden');
       return;
     }
 
     setIsLoading(true);
-
+    
     try {
-      const { confirmPassword, ...registerData } = formData;
-      await register(registerData);
-      setSuccess(true);
-      setTimeout(() => {
-        navigate('/login', {
-          state: { message: 'Registration successful! Please check your email to verify your account.' },
-        });
-      }, 2000);
+      const response = await fetch('http://localhost:8000/api/auth/register', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          full_name: formData.full_name,
+          email: formData.email,
+          password: formData.password,
+        }),
+      });
+
+      if (response.ok) {
+        alert('Registro exitoso. Redirigiendo al login...');
+        setTimeout(() => {
+          window.location.href = '/login';
+        }, 2000);
+      } else {
+        const error = await response.json();
+        alert(`Error: ${error.detail || 'Error de registro'}`);
+      }
     } catch (error) {
-      setApiError(
-        error instanceof Error
-          ? error.message
-          : 'Registration failed. Please try again.'
-      );
+      alert('Error de conexión');
     } finally {
       setIsLoading(false);
     }
   };
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const { name, value } = e.target;
-    setFormData((prev) => ({ ...prev, [name]: value }));
-    // Clear error when user starts typing
-    if (errors[name]) {
-      setErrors((prev) => ({ ...prev, [name]: '' }));
-    }
-    setApiError('');
+    setFormData({
+      ...formData,
+      [e.target.name]: e.target.value,
+    });
   };
 
-  if (success) {
-    return (
-      <div className="min-h-screen flex items-center justify-center bg-gray-50 py-12 px-4">
-        <Card className="max-w-md w-full text-center">
-          <div className="mb-4">
-            <svg
-              className="mx-auto h-12 w-12 text-green-600"
-              fill="none"
-              stroke="currentColor"
-              viewBox="0 0 24 24"
-            >
-              <path
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                strokeWidth={2}
-                d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"
-              />
-            </svg>
-          </div>
-          <h2 className="text-2xl font-bold text-gray-900 mb-2">
-            Registration Successful!
-          </h2>
-          <p className="text-gray-600">
-            Please check your email to verify your account.
-          </p>
-        </Card>
-      </div>
-    );
-  }
-
   return (
-    <div className="min-h-screen flex items-center justify-center bg-gray-50 py-12 px-4 sm:px-6 lg:px-8">
-      <div className="max-w-md w-full">
-        <div className="text-center mb-8">
-          <h1 className="text-4xl font-bold text-gray-900 mb-2">
-            Expense Tracker
-          </h1>
-          <h2 className="text-2xl font-semibold text-gray-700">
-            Create your account
-          </h2>
-          <p className="mt-2 text-sm text-gray-600">
-            Already have an account?{' '}
-            <Link
-              to="/login"
-              className="font-medium text-primary-600 hover:text-primary-500"
-            >
-              Sign in
-            </Link>
-          </p>
-        </div>
-
-        <Card>
-          <form onSubmit={handleSubmit} className="space-y-6">
-            {apiError && (
-              <div className="bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded-lg">
-                {apiError}
-              </div>
-            )}
-
-            <Input
-              label="Full Name"
-              type="text"
+    <div className="login-container">
+      <div className="login-card">
+        <h2 className="login-title">Expense Tracker</h2>
+        <p className="login-subtitle">Crea tu cuenta</p>
+        
+        <form className="login-form" onSubmit={handleSubmit}>
+          <div className="form-group">
+            <label htmlFor="full_name" className="form-label">
+              Nombre completo
+            </label>
+            <input
+              id="full_name"
               name="full_name"
+              type="text"
+              required
+              className="input-field"
+              placeholder="Tu nombre completo"
               value={formData.full_name}
               onChange={handleChange}
-              error={errors.full_name}
-              placeholder="John Doe"
-              autoComplete="name"
-              required
             />
+          </div>
 
-            <Input
-              label="Email address"
-              type="email"
+          <div className="form-group">
+            <label htmlFor="email" className="form-label">
+              Email
+            </label>
+            <input
+              id="email"
               name="email"
+              type="email"
+              required
+              className="input-field"
+              placeholder="tu@email.com"
               value={formData.email}
               onChange={handleChange}
-              error={errors.email}
-              placeholder="you@example.com"
-              autoComplete="email"
-              required
             />
+          </div>
+          
+          <div className="form-group">
+            <label htmlFor="password" className="form-label">
+              Contraseña
+            </label>
+            <div className="password-container">
+              <input
+                id="password"
+                name="password"
+                type={showPassword ? 'text' : 'password'}
+                required
+                className="input-field password-input"
+                placeholder="Mínimo 8 caracteres, mayúscula, minúscula, número y carácter especial"
+                value={formData.password}
+                onChange={handleChange}
+              />
+              <button
+                type="button"
+                className="password-toggle"
+                onClick={() => setShowPassword(!showPassword)}
+              >
+                {showPassword ? '👁️' : '👁️‍🗨️'}
+              </button>
+            </div>
+          </div>
 
-            <Input
-              label="Phone (optional)"
-              type="tel"
-              name="phone"
-              value={formData.phone}
-              onChange={handleChange}
-              error={errors.phone}
-              placeholder="+1 (555) 123-4567"
-              autoComplete="tel"
-            />
+          <div className="form-group">
+            <label htmlFor="confirm_password" className="form-label">
+              Confirmar contraseña
+            </label>
+            <div className="password-container">
+              <input
+                id="confirm_password"
+                name="confirm_password"
+                type={showConfirmPassword ? 'text' : 'password'}
+                required
+                className="input-field password-input"
+                placeholder="Confirma tu contraseña"
+                value={formData.confirm_password}
+                onChange={handleChange}
+              />
+              <button
+                type="button"
+                className="password-toggle"
+                onClick={() => setShowConfirmPassword(!showConfirmPassword)}
+              >
+                {showConfirmPassword ? '👁️' : '👁️‍🗨️'}
+              </button>
+            </div>
+          </div>
 
-            <Input
-              label="Password"
-              type="password"
-              name="password"
-              value={formData.password}
-              onChange={handleChange}
-              error={errors.password}
-              placeholder="••••••••"
-              autoComplete="new-password"
-              helperText="At least 8 characters with uppercase, lowercase, and number"
-              required
-            />
-
-            <Input
-              label="Confirm Password"
-              type="password"
-              name="confirmPassword"
-              value={formData.confirmPassword}
-              onChange={handleChange}
-              error={errors.confirmPassword}
-              placeholder="••••••••"
-              autoComplete="new-password"
-              required
-            />
-
-            <Button
-              type="submit"
-              variant="primary"
-              size="lg"
-              isLoading={isLoading}
-              className="w-full"
-            >
-              Create Account
-            </Button>
-          </form>
-        </Card>
-
-        <p className="mt-4 text-center text-sm text-gray-600">
-          By creating an account, you agree to our{' '}
-          <button type="button" className="text-primary-600 hover:text-primary-500 underline">
-            Terms of Service
-          </button>{' '}
-          and{' '}
-          <button type="button" className="text-primary-600 hover:text-primary-500 underline">
-            Privacy Policy
+          <button
+            type="submit"
+            className="login-button"
+            disabled={isLoading}
+          >
+            {isLoading ? 'Registrando...' : 'Registrarse'}
           </button>
-        </p>
+        </form>
+
+        <div className="login-link">
+          <Link to="/login">¿Ya tienes cuenta? Inicia sesión</Link>
+        </div>
       </div>
     </div>
   );
 }
-

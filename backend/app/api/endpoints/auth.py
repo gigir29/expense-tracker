@@ -80,24 +80,29 @@ async def register(
         timezone=user_data.timezone,
     )
 
-    # Create verification token
-    verification_token = await verification_token_crud.create(db=db, user_id=user.id)
+    # In development, automatically verify the user
+    if settings.should_skip_email_verification:
+        await user_crud.update(db=db, db_obj=user, obj_in={"is_verified": True})
+        return MessageWithEmail(
+            message="Registration successful. Account automatically verified in development mode.",
+            email=user.email,
+        )
+    else:
+        # Create verification token
+        verification_token = await verification_token_crud.create(db=db, user_id=user.id)
 
-    # Send verification email in background
-    background_tasks.add_task(
-        send_verification_email,
-        to_email=user.email,
-        full_name=user.full_name,
-        verification_token=verification_token.token,
-    )
+        # Send verification email in background
+        background_tasks.add_task(
+            send_verification_email,
+            to_email=user.email,
+            full_name=user.full_name,
+            verification_token=verification_token.token,
+        )
 
-    return MessageWithEmail(
-        message=(
-            "Registration successful. "
-            "Please check your email to verify your account."
-        ),
-        email=user.email,
-    )
+        return MessageWithEmail(
+            message=("Registration successful. " "Please check your email to verify your account."),
+            email=user.email,
+        )
 
 
 # ============================================

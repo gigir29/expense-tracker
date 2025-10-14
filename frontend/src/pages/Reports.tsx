@@ -9,7 +9,7 @@ import {
   Button,
   Card,
 } from '../components';
-import { reportService } from '../services';
+import reportService from '../services/reports';
 import type { ReportFilterValues } from '../components/ReportFilters';
 
 export default function Reports() {

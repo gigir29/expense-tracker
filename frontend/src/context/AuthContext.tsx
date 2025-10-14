@@ -5,7 +5,8 @@ import {
   useEffect,
   ReactNode,
 } from 'react';
-import authService, {
+import authService from '../services/auth';
+import type {
   User,
   LoginCredentials,
   RegisterData,

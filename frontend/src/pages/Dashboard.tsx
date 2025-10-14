@@ -7,7 +7,8 @@ import {
   CategoryPieChart,
   MonthlyTrendChart,
 } from '../components';
-import { expenseService, reportService } from '../services';
+import expenseService from '../services/expenses';
+import reportService from '../services/reports';
 
 interface DashboardStats {
   total_expenses: number;

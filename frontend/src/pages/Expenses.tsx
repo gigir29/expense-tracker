@@ -10,7 +10,8 @@ import {
   Button,
   Card,
 } from '../components';
-import { expenseService, categoryService } from '../services';
+import expenseService from '../services/expenses';
+import categoryService from '../services/categories';
 import type { ExpenseFilterValues } from '../components/ExpenseFilters';
 
 export default function Expenses() {

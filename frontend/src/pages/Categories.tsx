@@ -7,7 +7,7 @@ import {
   Button,
   Card,
 } from '../components';
-import { categoryService } from '../services';
+import categoryService from '../services/categories';
 
 export default function Categories() {
   const [categories, setCategories] = useState<any[]>([]);

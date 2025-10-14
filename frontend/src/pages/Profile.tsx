@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { Button, Card, Input } from '../components';
-import { authService } from '../services';
+import authService from '../services/auth';
 import { format } from 'date-fns';
 
 type TabType = 'personal' | 'settings' | 'security' | 'account';

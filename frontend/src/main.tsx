@@ -1,18 +1,16 @@
-import { StrictMode } from 'react'
+import React from 'react'
 import { createRoot } from 'react-dom/client'
 import './index.css'
 import App from './App.tsx'
-import { AuthProvider } from './context/AuthContext.tsx'
-import { NotificationProvider } from './context/NotificationContext.tsx'
-import { NotificationToast } from './components'
 
-createRoot(document.getElementById('root')!).render(
-  <StrictMode>
-    <AuthProvider>
-      <NotificationProvider>
-        <App />
-        <NotificationToast />
-      </NotificationProvider>
-    </AuthProvider>
-  </StrictMode>,
+const rootElement = document.getElementById('root')
+if (!rootElement) {
+  throw new Error('Root element not found')
+}
+
+const root = createRoot(rootElement)
+root.render(
+  <React.StrictMode>
+    <App />
+  </React.StrictMode>
 )

@@ -104,10 +104,18 @@ class Settings(BaseSettings):
     # Frontend URL for email links
     FRONTEND_URL: str = "http://localhost:3000"
 
+    # Development settings
+    SKIP_EMAIL_VERIFICATION_IN_DEV: bool = True
+
     @property
     def smtp_configured(self) -> bool:
         """Check if SMTP is configured"""
         return bool(self.SMTP_USER and self.SMTP_PASSWORD and self.SMTP_FROM)
+
+    @property
+    def should_skip_email_verification(self) -> bool:
+        """Check if email verification should be skipped in development"""
+        return self.SKIP_EMAIL_VERIFICATION_IN_DEV and self.is_development
 
     # ============================================
     # REDIS (Cache & Rate Limiting)
