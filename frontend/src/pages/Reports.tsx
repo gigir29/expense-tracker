@@ -1,107 +1,79 @@
 import { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
-import {
-  ReportFilters,
-  MonthlyReportCard,
-  MonthComparisonChart,
-  CategoryPieChart,
-  Button,
-  Card,
-} from '../components';
+import { useNotification } from '../context/NotificationContext';
 import reportService from '../services/reports';
-import type { ReportFilterValues } from '../components/ReportFilters';
+
+interface ReportData {
+  total_amount: number;
+  total_expenses: number;
+  average_amount: number;
+  categories?: Array<{
+    category_name: string;
+    total_amount: number;
+    percentage: number;
+    color: string;
+  }>;
+}
 
 export default function Reports() {
   const { user } = useAuth();
-  const [filters, setFilters] = useState<ReportFilterValues>({
-    report_type: 'monthly',
-    month: new Date().getMonth() + 1,
-    year: new Date().getFullYear(),
-  });
-
-  const [monthlyReport, setMonthlyReport] = useState<any>(null);
-  const [categoryData, setCategoryData] = useState<any[]>([]);
-  const [comparison, setComparison] = useState<any[]>([]);
+  const { success, error: notifyError } = useNotification();
+  const [reportData, setReportData] = useState<ReportData | null>(null);
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [isExporting, setIsExporting] = useState(false);
+
+  // Filters
+  const [filters, setFilters] = useState({
+    report_type: 'monthly',
+    month: new Date().getMonth() + 1,
+    year: new Date().getFullYear(),
+    date_from: '',
+    date_to: '',
+  });
 
   useEffect(() => {
     loadReportData();
   }, []);
 
-  const loadReportData = async (customFilters?: ReportFilterValues) => {
+  const loadReportData = async () => {
     setIsLoading(true);
     setError(null);
-    const activeFilters = customFilters || filters;
 
     try {
-      if (activeFilters.report_type === 'monthly' && activeFilters.month && activeFilters.year) {
+      let data: ReportData;
+
+      if (filters.report_type === 'monthly' && filters.month && filters.year) {
         // Load monthly report
-        const [reportRes, categoryRes] = await Promise.all([
-          reportService.getMonthlyReport(activeFilters.month, activeFilters.year),
-          reportService.getCategoryAnalysis(activeFilters.month, activeFilters.year),
-        ]);
-
-        setMonthlyReport(reportRes);
-
-        if (categoryRes.categories) {
-          const transformedCategories = categoryRes.categories.map((cat: any) => ({
-            category: cat.category_name,
-            total: cat.total_amount,
-            percentage: cat.percentage,
-            color: cat.color || '#6366f1',
-          }));
-          setCategoryData(transformedCategories);
-        }
-      } else if (activeFilters.report_type === 'custom' && activeFilters.date_from && activeFilters.date_to) {
+        const response = await reportService.getMonthlyReport(filters.month, filters.year);
+        data = {
+          total_amount: response.total_amount || 0,
+          total_expenses: response.total_expenses || 0,
+          average_amount: response.average_amount || 0,
+          categories: response.categories || [],
+        };
+      } else if (filters.report_type === 'custom' && filters.date_from && filters.date_to) {
         // Load custom date range report
-        const statsRes = await reportService.getSpendingStatistics(
-          activeFilters.date_from,
-          activeFilters.date_to
-        );
-        setMonthlyReport(statsRes);
-
-        // Get category analysis for the same period
-        const categoryRes = await reportService.getCategoryAnalysis();
-        if (categoryRes.categories) {
-          const transformedCategories = categoryRes.categories.map((cat: any) => ({
-            category: cat.category_name,
-            total: cat.total_amount,
-            percentage: cat.percentage,
-            color: cat.color || '#6366f1',
-          }));
-          setCategoryData(transformedCategories);
-        }
-      } else if (activeFilters.report_type === 'comparison') {
-        // Load comparison data (last 6 months)
-        const months = [];
-        const now = new Date();
-        for (let i = 5; i >= 0; i--) {
-          const date = new Date(now.getFullYear(), now.getMonth() - i, 1);
-          
-          // Using mock data for demonstration
-          // In production, this should fetch actual monthly totals from the API
-          months.push({
-            month: date.toLocaleDateString('en-US', { month: 'short', year: '2-digit' }),
-            current_total: Math.random() * 2000 + 1000,
-            previous_total: Math.random() * 2000 + 1000,
-            difference: 0,
-            percentage_change: 0,
-          });
-        }
-
-        // Calculate differences and percentage changes
-        months.forEach((month) => {
-          month.difference = month.current_total - month.previous_total;
-          month.percentage_change = month.previous_total > 0
-            ? ((month.difference / month.previous_total) * 100)
-            : 0;
-        });
-
-        setComparison(months);
+        const response = await reportService.getDateRangeReport(filters.date_from, filters.date_to);
+        data = {
+          total_amount: response.total_amount || 0,
+          total_expenses: response.total_expenses || 0,
+          average_amount: response.average_amount || 0,
+          categories: [],
+        };
+      } else {
+        // Load general statistics
+        const response = await reportService.getStatistics();
+        data = {
+          total_amount: response.total_amount || 0,
+          total_expenses: response.total_expenses || 0,
+          average_amount: response.average_amount || 0,
+          categories: [],
+        };
       }
+
+      setReportData(data);
     } catch (err) {
       console.error('Failed to load report data:', err);
       setError('Failed to load report. Please try again.');
@@ -110,9 +82,8 @@ export default function Reports() {
     }
   };
 
-  const handleFilterChange = (newFilters: ReportFilterValues) => {
-    setFilters(newFilters);
-    loadReportData(newFilters);
+  const handleFilterChange = (field: string, value: string | number) => {
+    setFilters(prev => ({ ...prev, [field]: value }));
   };
 
   const handleExportCSV = async () => {
@@ -121,7 +92,6 @@ export default function Reports() {
       const params: any = {};
       
       if (filters.report_type === 'monthly' && filters.month && filters.year) {
-        // For monthly, calculate date range
         const startDate = new Date(filters.year, filters.month - 1, 1);
         const endDate = new Date(filters.year, filters.month, 0);
         params.date_from = startDate.toISOString().split('T')[0];
@@ -131,7 +101,7 @@ export default function Reports() {
         params.date_to = filters.date_to;
       }
 
-      const blob = await reportService.exportCsv(params);
+      const blob = await reportService.exportCSV(params);
       
       // Create download link
       const url = window.URL.createObjectURL(blob);
@@ -142,9 +112,11 @@ export default function Reports() {
       a.click();
       window.URL.revokeObjectURL(url);
       document.body.removeChild(a);
-    } catch (error) {
-      console.error('Failed to export CSV:', error);
-      setError('Failed to export CSV. Please try again.');
+      
+      success('CSV exported successfully!');
+    } catch (err: any) {
+      console.error('Failed to export CSV:', err);
+      notifyError(err.message || 'Failed to export CSV');
     } finally {
       setIsExporting(false);
     }
@@ -165,7 +137,7 @@ export default function Reports() {
         params.date_to = filters.date_to;
       }
 
-      const blob = await reportService.exportPdf(params);
+      const blob = await reportService.exportPDF(params);
       
       // Create download link
       const url = window.URL.createObjectURL(blob);
@@ -176,214 +148,252 @@ export default function Reports() {
       a.click();
       window.URL.revokeObjectURL(url);
       document.body.removeChild(a);
-    } catch (error) {
-      console.error('Failed to export PDF:', error);
-      setError('Failed to export PDF. Please try again.');
+      
+      success('PDF exported successfully!');
+    } catch (err: any) {
+      console.error('Failed to export PDF:', err);
+      notifyError(err.message || 'Failed to export PDF');
     } finally {
       setIsExporting(false);
     }
   };
 
+  const formatCurrency = (amount: number) => {
+    return new Intl.NumberFormat('en-US', {
+      style: 'currency',
+      currency: user?.currency || 'USD',
+    }).format(amount);
+  };
+
+  const getMonthName = (month: number) => {
+    const months = [
+      'January', 'February', 'March', 'April', 'May', 'June',
+      'July', 'August', 'September', 'October', 'November', 'December'
+    ];
+    return months[month - 1];
+  };
+
+  if (isLoading) {
+    return (
+      <div className="reports-container">
+        <div className="loading-container">
+          <div className="spinner"></div>
+          <p>Loading report...</p>
+        </div>
+      </div>
+    );
+  }
+
   return (
-    <div className="min-h-screen bg-gray-50">
+    <div className="reports-container">
       {/* Header */}
-      <header className="bg-white shadow-sm">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
-          <div className="flex items-center justify-between">
-            <div>
-              <h1 className="text-2xl font-bold text-gray-900">Reports</h1>
-              <p className="text-sm text-gray-500 mt-1">
-                Analyze your spending patterns and trends
-              </p>
-            </div>
-            <div className="flex items-center space-x-3">
-              <Link to="/dashboard">
-                <Button variant="secondary">
-                  <svg
-                    className="h-5 w-5 mr-2"
-                    fill="none"
-                    stroke="currentColor"
-                    viewBox="0 0 24 24"
-                  >
-                    <path
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                      strokeWidth={2}
-                      d="M10 19l-7-7m0 0l7-7m-7 7h18"
-                    />
-                  </svg>
-                  Back to Dashboard
-                </Button>
-              </Link>
-              <Button
-                variant="secondary"
-                onClick={handleExportCSV}
-                isLoading={isExporting}
-                disabled={!monthlyReport}
-              >
-                <svg
-                  className="h-5 w-5 mr-2"
-                  fill="none"
-                  stroke="currentColor"
-                  viewBox="0 0 24 24"
-                >
-                  <path
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    strokeWidth={2}
-                    d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"
-                  />
-                </svg>
-                Export CSV
-              </Button>
-              <Button
-                variant="primary"
-                onClick={handleExportPDF}
-                isLoading={isExporting}
-                disabled={!monthlyReport}
-              >
-                <svg
-                  className="h-5 w-5 mr-2"
-                  fill="none"
-                  stroke="currentColor"
-                  viewBox="0 0 24 24"
-                >
-                  <path
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    strokeWidth={2}
-                    d="M7 21h10a2 2 0 002-2V9.414a1 1 0 00-.293-.707l-5.414-5.414A1 1 0 0012.586 3H7a2 2 0 00-2 2v14a2 2 0 002 2z"
-                  />
-                </svg>
-                Export PDF
-              </Button>
-            </div>
+      <div className="reports-header">
+        <div className="reports-header-content">
+          <div>
+            <h1>Reports</h1>
+            <p>Analyze your spending patterns and trends</p>
+          </div>
+          <div className="reports-actions">
+            <Link to="/dashboard" className="btn-secondary">
+              ← Back to Dashboard
+            </Link>
+            <button
+              onClick={handleExportCSV}
+              disabled={isExporting || !reportData}
+              className="btn-secondary"
+            >
+              {isExporting ? 'Exporting...' : '📊 Export CSV'}
+            </button>
+            <button
+              onClick={handleExportPDF}
+              disabled={isExporting || !reportData}
+              className="btn-primary"
+            >
+              {isExporting ? 'Exporting...' : '📄 Export PDF'}
+            </button>
           </div>
         </div>
-      </header>
+      </div>
 
-      {/* Main Content */}
-      <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-        {/* Filters */}
-        <ReportFilters onFilterChange={handleFilterChange} isLoading={isLoading} />
-
-        {/* Error State */}
-        {error && (
-          <Card className="mb-6">
-            <div className="text-center py-4">
-              <p className="text-red-600">{error}</p>
-              <Button
-                variant="primary"
-                size="sm"
-                onClick={() => loadReportData()}
-                className="mt-4"
-              >
-                Retry
-              </Button>
-            </div>
-          </Card>
-        )}
-
-        {/* Loading State */}
-        {isLoading && (
-          <div className="flex items-center justify-center py-12">
-            <div className="text-center">
-              <div className="inline-block animate-spin rounded-full h-12 w-12 border-b-2 border-primary-600 mb-4"></div>
-              <p className="text-gray-600">Loading report...</p>
-            </div>
+      {/* Filters */}
+      <div className="reports-filters">
+        <div className="filters-row">
+          <div className="filter-group">
+            <label htmlFor="report-type" className="filter-label">Report Type</label>
+            <select
+              id="report-type"
+              value={filters.report_type}
+              onChange={(e) => handleFilterChange('report_type', e.target.value)}
+              className="filter-select"
+            >
+              <option value="monthly">Monthly Report</option>
+              <option value="custom">Custom Date Range</option>
+              <option value="overview">Overview</option>
+            </select>
           </div>
-        )}
 
-        {/* Report Content */}
-        {!isLoading && !error && (
-          <>
-            {/* Monthly Report */}
-            {filters.report_type === 'monthly' && monthlyReport && (
-              <div className="space-y-6">
-                <MonthlyReportCard data={monthlyReport} currency={user?.currency} />
-                
-                <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-                  <CategoryPieChart
-                    data={categoryData}
-                    currency={user?.currency}
-                  />
-                </div>
+          {filters.report_type === 'monthly' && (
+            <>
+              <div className="filter-group">
+                <label htmlFor="month" className="filter-label">Month</label>
+                <select
+                  id="month"
+                  value={filters.month}
+                  onChange={(e) => handleFilterChange('month', parseInt(e.target.value))}
+                  className="filter-select"
+                >
+                  {Array.from({ length: 12 }, (_, i) => (
+                    <option key={i + 1} value={i + 1}>
+                      {getMonthName(i + 1)}
+                    </option>
+                  ))}
+                </select>
               </div>
-            )}
 
-            {/* Custom Date Range Report */}
-            {filters.report_type === 'custom' && monthlyReport && (
-              <div className="space-y-6">
-                <Card title="Custom Period Report">
-                  <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-                    <div className="bg-blue-50 rounded-lg p-4">
-                      <p className="text-sm font-medium text-blue-600">Total Spent</p>
-                      <p className="text-2xl font-bold text-blue-900 mt-1">
-                        {new Intl.NumberFormat('en-US', {
-                          style: 'currency',
-                          currency: user?.currency || 'USD',
-                        }).format(monthlyReport.total_amount || 0)}
-                      </p>
-                    </div>
-                    <div className="bg-green-50 rounded-lg p-4">
-                      <p className="text-sm font-medium text-green-600">Total Expenses</p>
-                      <p className="text-2xl font-bold text-green-900 mt-1">
-                        {monthlyReport.total_expenses || 0}
-                      </p>
-                    </div>
-                    <div className="bg-purple-50 rounded-lg p-4">
-                      <p className="text-sm font-medium text-purple-600">Average</p>
-                      <p className="text-2xl font-bold text-purple-900 mt-1">
-                        {new Intl.NumberFormat('en-US', {
-                          style: 'currency',
-                          currency: user?.currency || 'USD',
-                        }).format(monthlyReport.average_expense || 0)}
-                      </p>
-                    </div>
-                  </div>
-                </Card>
-                
-                <CategoryPieChart
-                  data={categoryData}
-                  currency={user?.currency}
+              <div className="filter-group">
+                <label htmlFor="year" className="filter-label">Year</label>
+                <select
+                  id="year"
+                  value={filters.year}
+                  onChange={(e) => handleFilterChange('year', parseInt(e.target.value))}
+                  className="filter-select"
+                >
+                  {Array.from({ length: 5 }, (_, i) => {
+                    const year = new Date().getFullYear() - i;
+                    return (
+                      <option key={year} value={year}>
+                        {year}
+                      </option>
+                    );
+                  })}
+                </select>
+              </div>
+            </>
+          )}
+
+          {filters.report_type === 'custom' && (
+            <>
+              <div className="filter-group">
+                <label htmlFor="date-from" className="filter-label">From Date</label>
+                <input
+                  id="date-from"
+                  type="date"
+                  value={filters.date_from}
+                  onChange={(e) => handleFilterChange('date_from', e.target.value)}
+                  className="filter-input"
                 />
               </div>
-            )}
 
-            {/* Comparison Report */}
-            {filters.report_type === 'comparison' && comparison.length > 0 && (
-              <MonthComparisonChart data={comparison} currency={user?.currency} />
-            )}
+              <div className="filter-group">
+                <label htmlFor="date-to" className="filter-label">To Date</label>
+                <input
+                  id="date-to"
+                  type="date"
+                  value={filters.date_to}
+                  onChange={(e) => handleFilterChange('date_to', e.target.value)}
+                  className="filter-input"
+                />
+              </div>
+            </>
+          )}
 
-            {/* Empty State */}
-            {!monthlyReport && !comparison.length && filters.report_type !== 'comparison' && (
-              <Card>
-                <div className="text-center py-12">
-                  <svg
-                    className="mx-auto h-12 w-12 text-gray-400"
-                    fill="none"
-                    stroke="currentColor"
-                    viewBox="0 0 24 24"
-                  >
-                    <path
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                      strokeWidth={2}
-                      d="M9 17v-2m3 2v-4m3 4v-6m2 10H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"
-                    />
-                  </svg>
-                  <h3 className="mt-2 text-sm font-medium text-gray-900">
-                    No report data available
-                  </h3>
-                  <p className="mt-1 text-sm text-gray-500">
-                    Select filters and generate a report to view your spending analysis.
-                  </p>
-                </div>
-              </Card>
-            )}
-          </>
-        )}
-      </main>
+          <div className="filter-actions">
+            <button onClick={loadReportData} className="btn-primary">
+              Generate Report
+            </button>
+          </div>
+        </div>
+      </div>
+
+      {/* Error State */}
+      {error && (
+        <div className="error-container">
+          <p>{error}</p>
+          <button onClick={loadReportData} className="btn-primary">
+            Retry
+          </button>
+        </div>
+      )}
+
+      {/* Report Content */}
+      {reportData && (
+        <div className="reports-content">
+          {/* Summary Cards */}
+          <div className="summary-cards">
+            <div className="summary-card">
+              <div className="summary-icon">💰</div>
+              <div className="summary-content">
+                <h3>Total Spent</h3>
+                <p className="summary-value">{formatCurrency(reportData.total_amount)}</p>
+              </div>
+            </div>
+
+            <div className="summary-card">
+              <div className="summary-icon">📊</div>
+              <div className="summary-content">
+                <h3>Total Expenses</h3>
+                <p className="summary-value">{reportData.total_expenses}</p>
+              </div>
+            </div>
+
+            <div className="summary-card">
+              <div className="summary-icon">📈</div>
+              <div className="summary-content">
+                <h3>Average Amount</h3>
+                <p className="summary-value">{formatCurrency(reportData.average_amount)}</p>
+              </div>
+            </div>
+          </div>
+
+          {/* Categories Breakdown */}
+          {reportData.categories && reportData.categories.length > 0 && (
+            <div className="categories-breakdown">
+              <h2>Spending by Category</h2>
+              <div className="categories-list">
+                {reportData.categories.map((category, index) => (
+                  <div key={index} className="category-item">
+                    <div className="category-info">
+                      <span 
+                        className="category-color" 
+                        style={{ backgroundColor: category.color || '#6b7280' }}
+                      ></span>
+                      <span className="category-name">{category.category_name}</span>
+                    </div>
+                    <div className="category-amount">
+                      <span className="amount">{formatCurrency(category.total_amount)}</span>
+                      <span className="percentage">({category.percentage.toFixed(1)}%)</span>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
+
+          {/* Empty State */}
+          {(!reportData.categories || reportData.categories.length === 0) && (
+            <div className="empty-state">
+              <div className="empty-icon">📊</div>
+              <h3>No category data available</h3>
+              <p>Add some expenses to see spending breakdown by category.</p>
+              <Link to="/expenses/new" className="btn-primary">
+                Add Your First Expense
+              </Link>
+            </div>
+          )}
+        </div>
+      )}
+
+      {/* No Data State */}
+      {!reportData && !isLoading && !error && (
+        <div className="empty-state">
+          <div className="empty-icon">📊</div>
+          <h3>No report data available</h3>
+          <p>Select filters and generate a report to view your spending analysis.</p>
+          <button onClick={loadReportData} className="btn-primary">
+            Generate Report
+          </button>
+        </div>
+      )}
     </div>
   );
 }
