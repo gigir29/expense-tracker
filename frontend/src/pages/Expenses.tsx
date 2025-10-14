@@ -1,23 +1,34 @@
 import { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
-import {
-  ExpenseTable,
-  ExpenseFilters,
-  ExpenseForm,
-  Pagination,
-  Modal,
-  Button,
-  Card,
-} from '../components';
+import { useNotification } from '../context/NotificationContext';
 import expenseService from '../services/expenses';
 import categoryService from '../services/categories';
-import type { ExpenseFilterValues } from '../components/ExpenseFilters';
+
+interface Expense {
+  id: number;
+  amount: number;
+  date: string;
+  description?: string;
+  payment_method: string;
+  category?: {
+    id: number;
+    name: string;
+    color: string;
+  };
+}
+
+interface Category {
+  id: number;
+  name: string;
+  color: string;
+}
 
 export default function Expenses() {
   const { user } = useAuth();
-  const [expenses, setExpenses] = useState<any[]>([]);
-  const [categories, setCategories] = useState<any[]>([]);
+  const { success, error: notifyError } = useNotification();
+  const [expenses, setExpenses] = useState<Expense[]>([]);
+  const [categories, setCategories] = useState<Category[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
@@ -28,14 +39,12 @@ export default function Expenses() {
   const itemsPerPage = 10;
 
   // Filters
-  const [filters, setFilters] = useState<ExpenseFilterValues>({});
-
-  // Modals
-  const [isAddModalOpen, setIsAddModalOpen] = useState(false);
-  const [isEditModalOpen, setIsEditModalOpen] = useState(false);
-  const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
-  const [selectedExpense, setSelectedExpense] = useState<any | null>(null);
-  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [filters, setFilters] = useState({
+    category_id: '',
+    payment_method: '',
+    date_from: '',
+    date_to: '',
+  });
 
   useEffect(() => {
     loadCategories();
@@ -47,7 +56,7 @@ export default function Expenses() {
 
   const loadCategories = async () => {
     try {
-      const response = await categoryService.getCategories();
+      const response = await categoryService.list();
       setCategories(response.categories || response);
     } catch (error) {
       console.error('Failed to load categories:', error);
@@ -62,14 +71,14 @@ export default function Expenses() {
       const params = {
         page: currentPage,
         page_size: itemsPerPage,
-        ...filters,
+        ...Object.fromEntries(Object.entries(filters).filter(([_, v]) => v !== '')),
       };
 
-      const response = await expenseService.getExpenses(params);
+      const response = await expenseService.list(params);
       
-      setExpenses(response.items || response);
-      setTotalPages(response.total_pages || 1);
-      setTotalItems(response.total || response.length);
+      setExpenses(response.expenses || []);
+      setTotalPages(response.total_pages || Math.ceil((response.total || 0) / itemsPerPage));
+      setTotalItems(response.total || 0);
     } catch (err) {
       console.error('Failed to load expenses:', err);
       setError('Failed to load expenses. Please try again.');
@@ -78,274 +87,247 @@ export default function Expenses() {
     }
   };
 
-  const handleFilterChange = (newFilters: ExpenseFilterValues) => {
-    setFilters(newFilters);
-    setCurrentPage(1); // Reset to first page when filters change
+  const handleDeleteExpense = async (id: number) => {
+    if (!confirm('Are you sure you want to delete this expense?')) {
+      return;
+    }
+
+    try {
+      await expenseService.delete(id);
+      success('Expense deleted successfully');
+      loadExpenses();
+    } catch (err: any) {
+      console.error('Failed to delete expense:', err);
+      notifyError(err.message || 'Failed to delete expense');
+    }
   };
 
-  const handleFilterReset = () => {
-    setFilters({});
+  const formatCurrency = (amount: number) => {
+    return new Intl.NumberFormat('en-US', {
+      style: 'currency',
+      currency: user?.currency || 'USD',
+    }).format(amount);
+  };
+
+  const formatDate = (dateString: string) => {
+    return new Date(dateString).toLocaleDateString();
+  };
+
+  const handleFilterChange = (field: string, value: string) => {
+    setFilters(prev => ({ ...prev, [field]: value }));
     setCurrentPage(1);
   };
 
-  const handleAddExpense = async (data: any) => {
-    setIsSubmitting(true);
-    try {
-      await expenseService.createExpense(data);
-      setIsAddModalOpen(false);
-      loadExpenses();
-    } catch (error) {
-      console.error('Failed to create expense:', error);
-      throw error;
-    } finally {
-      setIsSubmitting(false);
-    }
+  const resetFilters = () => {
+    setFilters({
+      category_id: '',
+      payment_method: '',
+      date_from: '',
+      date_to: '',
+    });
+    setCurrentPage(1);
   };
 
-  const handleEditExpense = async (data: any) => {
-    if (!selectedExpense) return;
-
-    setIsSubmitting(true);
-    try {
-      await expenseService.updateExpense(selectedExpense.id, data);
-      setIsEditModalOpen(false);
-      setSelectedExpense(null);
-      loadExpenses();
-    } catch (error) {
-      console.error('Failed to update expense:', error);
-      throw error;
-    } finally {
-      setIsSubmitting(false);
-    }
-  };
-
-  const handleDeleteExpense = async () => {
-    if (!selectedExpense) return;
-
-    setIsSubmitting(true);
-    try {
-      await expenseService.deleteExpense(selectedExpense.id);
-      setIsDeleteModalOpen(false);
-      setSelectedExpense(null);
-      loadExpenses();
-    } catch (error) {
-      console.error('Failed to delete expense:', error);
-    } finally {
-      setIsSubmitting(false);
-    }
-  };
-
-  const handleRestoreExpense = async (id: number) => {
-    try {
-      await expenseService.restoreExpense(id);
-      loadExpenses();
-    } catch (error) {
-      console.error('Failed to restore expense:', error);
-    }
-  };
-
-  const openEditModal = (expense: any) => {
-    setSelectedExpense(expense);
-    setIsEditModalOpen(true);
-  };
-
-  const openDeleteModal = (id: number) => {
-    const expense = expenses.find((e) => e.id === id);
-    setSelectedExpense(expense);
-    setIsDeleteModalOpen(true);
-  };
+  if (isLoading && expenses.length === 0) {
+    return (
+      <div className="expenses-container">
+        <div className="loading-container">
+          <div className="spinner"></div>
+          <p>Loading expenses...</p>
+        </div>
+      </div>
+    );
+  }
 
   return (
-    <div className="min-h-screen bg-gray-50">
+    <div className="expenses-container">
       {/* Header */}
-      <header className="bg-white shadow-sm">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
-          <div className="flex items-center justify-between">
-            <div>
-              <h1 className="text-2xl font-bold text-gray-900">Expenses</h1>
-              <p className="text-sm text-gray-500 mt-1">
-                Manage and track all your expenses
-              </p>
-            </div>
-            <div className="flex items-center space-x-3">
-              <Link to="/dashboard">
-                <Button variant="secondary">
-                  <svg
-                    className="h-5 w-5 mr-2"
-                    fill="none"
-                    stroke="currentColor"
-                    viewBox="0 0 24 24"
-                  >
-                    <path
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                      strokeWidth={2}
-                      d="M10 19l-7-7m0 0l7-7m-7 7h18"
-                    />
-                  </svg>
-                  Back to Dashboard
-                </Button>
-              </Link>
-              <Button
-                variant="primary"
-                onClick={() => setIsAddModalOpen(true)}
-              >
-                <svg
-                  className="h-5 w-5 mr-2"
-                  fill="none"
-                  stroke="currentColor"
-                  viewBox="0 0 24 24"
-                >
-                  <path
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    strokeWidth={2}
-                    d="M12 4v16m8-8H4"
-                  />
-                </svg>
-                Add Expense
-              </Button>
-            </div>
+      <div className="expenses-header">
+        <div className="expenses-header-content">
+          <div>
+            <h1>Expenses</h1>
+            <p>Manage and track all your expenses</p>
+          </div>
+          <div className="expenses-actions">
+            <Link to="/dashboard" className="btn-secondary">
+              ← Back to Dashboard
+            </Link>
+            <Link to="/expenses/new" className="btn-primary">
+              + Add Expense
+            </Link>
           </div>
         </div>
-      </header>
+      </div>
 
-      {/* Main Content */}
-      <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-        {/* Filters */}
-        <ExpenseFilters
-          categories={categories}
-          onFilterChange={handleFilterChange}
-          onReset={handleFilterReset}
-          isLoading={isLoading}
-        />
+      {/* Filters */}
+      <div className="expenses-filters">
+        <div className="filters-row">
+          <div className="filter-group">
+            <label htmlFor="category-filter" className="filter-label">Category</label>
+            <select
+              id="category-filter"
+              value={filters.category_id}
+              onChange={(e) => handleFilterChange('category_id', e.target.value)}
+              className="filter-select"
+            >
+              <option value="">All Categories</option>
+              {categories.map((category) => (
+                <option key={category.id} value={category.id}>
+                  {category.name}
+                </option>
+              ))}
+            </select>
+          </div>
 
-        {/* Error State */}
-        {error && (
-          <Card className="mb-6">
-            <div className="text-center py-4">
-              <p className="text-red-600">{error}</p>
-              <Button
-                variant="primary"
-                size="sm"
-                onClick={loadExpenses}
-                className="mt-4"
-              >
-                Retry
-              </Button>
-            </div>
-          </Card>
-        )}
+          <div className="filter-group">
+            <label htmlFor="payment-filter" className="filter-label">Payment Method</label>
+            <select
+              id="payment-filter"
+              value={filters.payment_method}
+              onChange={(e) => handleFilterChange('payment_method', e.target.value)}
+              className="filter-select"
+            >
+              <option value="">All Methods</option>
+              <option value="Cash">Cash</option>
+              <option value="Credit Card">Credit Card</option>
+              <option value="Debit Card">Debit Card</option>
+              <option value="Bank Transfer">Bank Transfer</option>
+              <option value="Other">Other</option>
+            </select>
+          </div>
 
-        {/* Expenses Table */}
-        <ExpenseTable
-          expenses={expenses}
-          onEdit={openEditModal}
-          onDelete={openDeleteModal}
-          onRestore={handleRestoreExpense}
-          isLoading={isLoading}
-          currency={user?.currency}
-        />
-
-        {/* Pagination */}
-        {!isLoading && totalPages > 1 && (
-          <div className="mt-6">
-            <Pagination
-              currentPage={currentPage}
-              totalPages={totalPages}
-              totalItems={totalItems}
-              itemsPerPage={itemsPerPage}
-              onPageChange={setCurrentPage}
-              isLoading={isLoading}
+          <div className="filter-group">
+            <label htmlFor="date-from" className="filter-label">From Date</label>
+            <input
+              id="date-from"
+              type="date"
+              value={filters.date_from}
+              onChange={(e) => handleFilterChange('date_from', e.target.value)}
+              className="filter-input"
             />
           </div>
-        )}
-      </main>
 
-      {/* Add Expense Modal */}
-      <Modal
-        isOpen={isAddModalOpen}
-        onClose={() => setIsAddModalOpen(false)}
-        title="Add New Expense"
-      >
-        <ExpenseForm
-          categories={categories}
-          onSubmit={handleAddExpense}
-          onCancel={() => setIsAddModalOpen(false)}
-          isLoading={isSubmitting}
-        />
-      </Modal>
+          <div className="filter-group">
+            <label htmlFor="date-to" className="filter-label">To Date</label>
+            <input
+              id="date-to"
+              type="date"
+              value={filters.date_to}
+              onChange={(e) => handleFilterChange('date_to', e.target.value)}
+              className="filter-input"
+            />
+          </div>
 
-      {/* Edit Expense Modal */}
-      <Modal
-        isOpen={isEditModalOpen}
-        onClose={() => {
-          setIsEditModalOpen(false);
-          setSelectedExpense(null);
-        }}
-        title="Edit Expense"
-      >
-        <ExpenseForm
-          categories={categories}
-          initialData={selectedExpense}
-          onSubmit={handleEditExpense}
-          onCancel={() => {
-            setIsEditModalOpen(false);
-            setSelectedExpense(null);
-          }}
-          isLoading={isSubmitting}
-        />
-      </Modal>
-
-      {/* Delete Confirmation Modal */}
-      <Modal
-        isOpen={isDeleteModalOpen}
-        onClose={() => {
-          setIsDeleteModalOpen(false);
-          setSelectedExpense(null);
-        }}
-        title="Delete Expense"
-        size="sm"
-      >
-        <div className="space-y-4">
-          <p className="text-sm text-gray-500">
-            Are you sure you want to delete this expense? This action can be undone later.
-          </p>
-          {selectedExpense && (
-            <div className="bg-gray-50 rounded-lg p-4">
-              <p className="text-sm font-medium text-gray-900">
-                {selectedExpense.description || 'No description'}
-              </p>
-              <p className="text-lg font-bold text-gray-900 mt-1">
-                {new Intl.NumberFormat('en-US', {
-                  style: 'currency',
-                  currency: user?.currency || 'USD',
-                }).format(selectedExpense.amount)}
-              </p>
-            </div>
-          )}
-          <div className="flex items-center justify-end space-x-3 pt-4 border-t border-gray-200">
-            <Button
-              variant="secondary"
-              onClick={() => {
-                setIsDeleteModalOpen(false);
-                setSelectedExpense(null);
-              }}
-              disabled={isSubmitting}
-            >
-              Cancel
-            </Button>
-            <Button
-              variant="primary"
-              onClick={handleDeleteExpense}
-              isLoading={isSubmitting}
-              className="bg-red-600 hover:bg-red-700"
-            >
-              Delete
-            </Button>
+          <div className="filter-actions">
+            <button onClick={resetFilters} className="btn-secondary">
+              Reset Filters
+            </button>
           </div>
         </div>
-      </Modal>
+      </div>
+
+      {/* Error State */}
+      {error && (
+        <div className="error-container">
+          <p>{error}</p>
+          <button onClick={loadExpenses} className="btn-primary">
+            Retry
+          </button>
+        </div>
+      )}
+
+      {/* Expenses Table */}
+      <div className="expenses-table-container">
+        {expenses.length > 0 ? (
+          <table className="expenses-table">
+            <thead>
+              <tr>
+                <th>Description</th>
+                <th>Category</th>
+                <th>Amount</th>
+                <th>Payment Method</th>
+                <th>Date</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody>
+              {expenses.map((expense) => (
+                <tr key={expense.id}>
+                  <td>
+                    <div className="expense-description">
+                      {expense.description || 'No description'}
+                    </div>
+                  </td>
+                  <td>
+                    <div className="expense-category">
+                      <span 
+                        className="category-color" 
+                        style={{ backgroundColor: expense.category?.color || '#6b7280' }}
+                      ></span>
+                      {expense.category?.name || 'No Category'}
+                    </div>
+                  </td>
+                  <td className="expense-amount">
+                    {formatCurrency(expense.amount)}
+                  </td>
+                  <td className="expense-payment">
+                    {expense.payment_method}
+                  </td>
+                  <td className="expense-date">
+                    {formatDate(expense.date)}
+                  </td>
+                  <td className="expense-actions">
+                    <button
+                      onClick={() => handleDeleteExpense(expense.id)}
+                      className="btn-danger btn-sm"
+                      title="Delete expense"
+                    >
+                      🗑️
+                    </button>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        ) : (
+          <div className="empty-state">
+            <div className="empty-icon">📊</div>
+            <h3>No expenses found</h3>
+            <p>Start tracking your expenses by adding your first one.</p>
+            <Link to="/expenses/new" className="btn-primary">
+              Add Your First Expense
+            </Link>
+          </div>
+        )}
+      </div>
+
+      {/* Pagination */}
+      {!isLoading && totalPages > 1 && (
+        <div className="pagination-container">
+          <div className="pagination-info">
+            Showing {((currentPage - 1) * itemsPerPage) + 1} to {Math.min(currentPage * itemsPerPage, totalItems)} of {totalItems} expenses
+          </div>
+          <div className="pagination-controls">
+            <button
+              onClick={() => setCurrentPage(prev => Math.max(1, prev - 1))}
+              disabled={currentPage === 1}
+              className="pagination-btn"
+            >
+              ← Previous
+            </button>
+            <span className="pagination-page">
+              Page {currentPage} of {totalPages}
+            </span>
+            <button
+              onClick={() => setCurrentPage(prev => Math.min(totalPages, prev + 1))}
+              disabled={currentPage === totalPages}
+              className="pagination-btn"
+            >
+              Next →
+            </button>
+          </div>
+        </div>
+      )}
     </div>
   );
 }
