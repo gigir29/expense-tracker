@@ -20,4 +20,5 @@ export { default as CategoryForm } from './CategoryForm';
 export { default as NotificationToast } from './NotificationToast';
 export { default as AppLayout } from './AppLayout';
 export { default as LoadingSpinner, PageLoader, InlineLoader, ButtonLoader } from './LoadingSpinner';
+export { default as ConfirmModal } from './ConfirmModal';
 

@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { useNotification } from '../context/NotificationContext';
+import { ConfirmModal } from '../components';
 import categoryService from '../services/categories';
 
 interface Category {
@@ -28,6 +29,17 @@ export default function Categories() {
   const [formData, setFormData] = useState({
     name: '',
     color: '#3b82f6',
+  });
+
+  // Delete confirmation modal
+  const [deleteModal, setDeleteModal] = useState<{
+    isOpen: boolean;
+    categoryId: number | null;
+    categoryName: string;
+  }>({
+    isOpen: false,
+    categoryId: null,
+    categoryName: '',
   });
 
   useEffect(() => {
@@ -95,16 +107,31 @@ export default function Categories() {
     }
   };
 
-  const handleDeleteCategory = async (id: number) => {
-    if (!confirm('Are you sure you want to delete this category? This action cannot be undone.')) {
-      return;
-    }
+  const openDeleteModal = (id: number, name: string) => {
+    setDeleteModal({
+      isOpen: true,
+      categoryId: id,
+      categoryName: name,
+    });
+  };
+
+  const closeDeleteModal = () => {
+    setDeleteModal({
+      isOpen: false,
+      categoryId: null,
+      categoryName: '',
+    });
+  };
+
+  const handleDeleteCategory = async () => {
+    if (!deleteModal.categoryId) return;
 
     setIsSubmitting(true);
     try {
-      await categoryService.delete(id);
+      await categoryService.delete(deleteModal.categoryId);
       success('Category deleted successfully!');
       loadCategories();
+      closeDeleteModal();
     } catch (err: any) {
       console.error('Failed to delete category:', err);
       notifyError(err.message || 'Failed to delete category');
@@ -221,7 +248,7 @@ export default function Categories() {
                         ✏️ Edit
                       </button>
                       <button
-                        onClick={() => handleDeleteCategory(category.id)}
+                        onClick={() => openDeleteModal(category.id, category.name)}
                         className="btn-danger btn-sm"
                         title="Delete category"
                       >
@@ -388,6 +415,19 @@ export default function Categories() {
           </div>
         </div>
       )}
+
+      {/* Delete Confirmation Modal */}
+      <ConfirmModal
+        isOpen={deleteModal.isOpen}
+        onClose={closeDeleteModal}
+        onConfirm={handleDeleteCategory}
+        title="Delete Category"
+        message={`Are you sure you want to delete the category "${deleteModal.categoryName}"? This action cannot be undone.`}
+        confirmText="Delete"
+        cancelText="Cancel"
+        type="danger"
+        isLoading={isSubmitting}
+      />
     </div>
   );
 }
