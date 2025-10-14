@@ -94,19 +94,6 @@ export default function Dashboard() {
 
   return (
     <div className="dashboard-container">
-      {/* Header */}
-      <header className="dashboard-header">
-        <div className="dashboard-header-content">
-          <div>
-            <h1>Dashboard</h1>
-            <p>Welcome back, {user?.full_name}!</p>
-          </div>
-          <Link to="/expenses/new" className="btn-primary">
-            <span>+</span> Add Expense
-          </Link>
-        </div>
-      </header>
-
       {/* Main Content */}
       <main className="dashboard-main">
         {/* Stats Grid */}
