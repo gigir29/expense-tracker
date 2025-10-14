@@ -68,17 +68,7 @@ class AuthService {
    */
   async login(credentials: LoginCredentials): Promise<AuthResponse> {
     try {
-      // FastAPI expects form data for OAuth2
-      const formData = new URLSearchParams();
-      formData.append('username', credentials.email);
-      formData.append('password', credentials.password);
-
-      const response = await api.post('/auth/login', formData, {
-        headers: {
-          'Content-Type': 'application/x-www-form-urlencoded',
-        },
-      });
-
+      const response = await api.post('/auth/login', credentials);
       const authData: AuthResponse = response.data;
 
       // Store tokens and user in localStorage

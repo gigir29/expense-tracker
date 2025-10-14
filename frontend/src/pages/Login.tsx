@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
+import { useAuth } from '../context/AuthContext';
 
 export default function Login() {
   const [formData, setFormData] = useState({
@@ -8,30 +9,21 @@ export default function Login() {
   });
   const [showPassword, setShowPassword] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
+  const [error, setError] = useState('');
+  
+  const { login } = useAuth();
+  const navigate = useNavigate();
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    setError('');
     setIsLoading(true);
     
     try {
-      const response = await fetch('http://localhost:8000/api/auth/login', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify(formData),
-      });
-
-      if (response.ok) {
-        const data = await response.json();
-        localStorage.setItem('access_token', data.access_token);
-        window.location.href = '/dashboard';
-      } else {
-        const error = await response.json();
-        alert(`Error: ${error.detail || 'Error de autenticación'}`);
-      }
-    } catch (error) {
-      alert('Error de conexión');
+      await login(formData);
+      navigate('/dashboard');
+    } catch (error: any) {
+      setError(error.message || 'Error de autenticación');
     } finally {
       setIsLoading(false);
     }
@@ -91,6 +83,12 @@ export default function Login() {
               </button>
             </div>
           </div>
+
+          {error && (
+            <div className="form-error">
+              {error}
+            </div>
+          )}
 
           <button
             type="submit"

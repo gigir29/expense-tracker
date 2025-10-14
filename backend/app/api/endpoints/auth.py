@@ -26,6 +26,7 @@ from app.schemas.user import (
     PasswordResetRequest,
     RefreshToken,
     Token,
+    TokenWithUser,
     UserLogin,
     UserRegister,
     UserResponse,
@@ -111,7 +112,7 @@ async def register(
 # ============================================
 
 
-@router.post("/login", response_model=Token)
+@router.post("/login", response_model=TokenWithUser)
 async def login(
     credentials: UserLogin,
     db: AsyncSession = Depends(get_db),
@@ -120,7 +121,7 @@ async def login(
     Login with email and password
 
     - Authenticates user
-    - Returns access and refresh tokens
+    - Returns access and refresh tokens with user data
     """
     # Authenticate user
     user = await user_crud.authenticate(
@@ -145,10 +146,11 @@ async def login(
     access_token = create_access_token(subject=user.id)
     refresh_token = create_refresh_token(subject=user.id)
 
-    return Token(
+    return TokenWithUser(
         access_token=access_token,
         refresh_token=refresh_token,
         token_type="bearer",
+        user=UserResponse.model_validate(user),
     )
 
 

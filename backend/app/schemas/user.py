@@ -293,6 +293,33 @@ class Token(BaseModel):
         }
 
 
+class TokenWithUser(BaseModel):
+    """
+    Schema for JWT token response with user data
+    """
+
+    access_token: str
+    refresh_token: str
+    token_type: str = "bearer"
+    user: UserResponse
+
+    class Config:
+        json_schema_extra = {
+            "example": {
+                "access_token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...",
+                "refresh_token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...",
+                "token_type": "bearer",
+                "user": {
+                    "id": 1,
+                    "email": "user@example.com",
+                    "full_name": "John Doe",
+                    "is_verified": True,
+                    "is_active": True,
+                }
+            }
+        }
+
+
 class TokenPayload(BaseModel):
     """
     Schema for JWT token payload
