@@ -53,11 +53,9 @@ class Settings(BaseSettings):
         raise ValueError(v)
 
     # ============================================
-    # DATABASE (PostgreSQL)
+    # DATABASE (SQLite for development, PostgreSQL for production)
     # ============================================
-    DATABASE_URL: str = (
-        "postgresql+asyncpg://expense_user:expense_password@localhost:5432/expense_tracker"
-    )
+    DATABASE_URL: str = "sqlite+aiosqlite:///./expense_tracker.db"
     DATABASE_ECHO: bool = False
 
     # Individual PostgreSQL settings (for Docker Compose)

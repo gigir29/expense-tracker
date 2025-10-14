@@ -129,7 +129,8 @@ async def check_db_connection() -> bool:
     try:
         async with AsyncSessionLocal() as session:
             # Try to execute a simple query
-            await session.execute("SELECT 1")
+            from sqlalchemy import text
+            await session.execute(text("SELECT 1"))
             logger.info("✅ Database connection successful")
             return True
     except Exception as e:

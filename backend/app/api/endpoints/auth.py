@@ -6,6 +6,7 @@ from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException, status
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.api.dependencies import get_current_user, get_current_verified_user
+from app.core.config import settings
 from app.core.database import get_db
 from app.core.security import (
     create_access_token,
@@ -82,7 +83,7 @@ async def register(
 
     # In development, automatically verify the user
     if settings.should_skip_email_verification:
-        await user_crud.update(db=db, db_obj=user, obj_in={"is_verified": True})
+        await user_crud.update(db=db, user=user, is_verified=True)
         return MessageWithEmail(
             message="Registration successful. Account automatically verified in development mode.",
             email=user.email,
