@@ -1,4 +1,3 @@
-import React from 'react';
 import { BrowserRouter as Router, Routes, Route, Navigate } from 'react-router-dom';
 import { AuthProvider } from './context/AuthContext';
 import { NotificationProvider } from './context/NotificationContext';
@@ -9,6 +8,7 @@ import Login from './pages/Login';
 import Register from './pages/Register';
 import Dashboard from './pages/Dashboard';
 import Expenses from './pages/Expenses';
+import NewExpense from './pages/NewExpense';
 import Reports from './pages/Reports';
 import Categories from './pages/Categories';
 import Profile from './pages/Profile';
@@ -32,6 +32,7 @@ function App() {
                     <Routes>
                       <Route path="/dashboard" element={<Dashboard />} />
                       <Route path="/expenses" element={<Expenses />} />
+                      <Route path="/expenses/new" element={<NewExpense />} />
                       <Route path="/reports" element={<Reports />} />
                       <Route path="/categories" element={<Categories />} />
                       <Route path="/profile" element={<Profile />} />
