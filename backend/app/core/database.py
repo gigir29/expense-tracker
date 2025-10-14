@@ -3,15 +3,16 @@ Database configuration and session management
 SQLAlchemy 2.0 with async support
 """
 
+import logging
 from typing import AsyncGenerator
+
 from sqlalchemy.ext.asyncio import (
-    create_async_engine,
     AsyncSession,
     async_sessionmaker,
+    create_async_engine,
 )
 from sqlalchemy.orm import DeclarativeBase
 from sqlalchemy.pool import NullPool
-import logging
 
 from app.core.config import settings
 
@@ -46,10 +47,12 @@ AsyncSessionLocal = async_sessionmaker(
 # BASE MODEL
 # ============================================
 
+
 class Base(DeclarativeBase):
     """
     Base class for all database models
     """
+
     pass
 
 
@@ -57,10 +60,11 @@ class Base(DeclarativeBase):
 # DATABASE SESSION DEPENDENCY
 # ============================================
 
+
 async def get_db() -> AsyncGenerator[AsyncSession, None]:
     """
     Dependency function to get database session
-    
+
     Usage in FastAPI:
         @app.get("/items")
         async def get_items(db: AsyncSession = Depends(get_db)):
@@ -82,6 +86,7 @@ async def get_db() -> AsyncGenerator[AsyncSession, None]:
 # DATABASE UTILITIES
 # ============================================
 
+
 async def init_db() -> None:
     """
     Initialize database - create all tables
@@ -100,7 +105,7 @@ async def drop_db() -> None:
     """
     if not settings.is_testing:
         raise RuntimeError("drop_db() can only be called in testing environment")
-    
+
     logger.warning("Dropping all database tables...")
     async with engine.begin() as conn:
         await conn.run_sync(Base.metadata.drop_all)
@@ -136,22 +141,23 @@ async def check_db_connection() -> bool:
 # CONTEXT MANAGERS
 # ============================================
 
+
 class DatabaseSession:
     """
     Context manager for database sessions
-    
+
     Usage:
         async with DatabaseSession() as db:
             result = await db.execute(query)
     """
-    
+
     def __init__(self):
         self.session: AsyncSession | None = None
-    
+
     async def __aenter__(self) -> AsyncSession:
         self.session = AsyncSessionLocal()
         return self.session
-    
+
     async def __aexit__(self, exc_type, exc_val, exc_tb):
         if exc_type is not None:
             await self.session.rollback()
@@ -164,6 +170,7 @@ class DatabaseSession:
 # TESTING UTILITIES
 # ============================================
 
+
 async def get_test_db() -> AsyncGenerator[AsyncSession, None]:
     """
     Get database session for testing
@@ -172,7 +179,7 @@ async def get_test_db() -> AsyncGenerator[AsyncSession, None]:
     # Create tables
     async with engine.begin() as conn:
         await conn.run_sync(Base.metadata.create_all)
-    
+
     # Provide session
     async with AsyncSessionLocal() as session:
         try:
@@ -183,7 +190,7 @@ async def get_test_db() -> AsyncGenerator[AsyncSession, None]:
             raise
         finally:
             await session.close()
-    
+
     # Drop tables
     async with engine.begin() as conn:
         await conn.run_sync(Base.metadata.drop_all)
@@ -194,7 +201,8 @@ async def get_test_db() -> AsyncGenerator[AsyncSession, None]:
 # ============================================
 
 if settings.DEBUG:
-    logger.info(f"Database engine created: {settings.POSTGRES_HOST}:{settings.POSTGRES_PORT}/{settings.POSTGRES_DB}")
+    logger.info(
+        f"Database engine created: {settings.POSTGRES_HOST}:{settings.POSTGRES_PORT}/{settings.POSTGRES_DB}"
+    )
     logger.info(f"Database echo: {settings.DATABASE_ECHO}")
     logger.info(f"Environment: {settings.ENVIRONMENT}")
-

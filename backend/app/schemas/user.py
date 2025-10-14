@@ -2,11 +2,11 @@
 User schemas for request/response validation
 """
 
+import re
 from datetime import datetime
 from typing import Optional
-from pydantic import BaseModel, EmailStr, Field, field_validator
-import re
 
+from pydantic import BaseModel, EmailStr, Field, field_validator
 
 # ============================================
 # BASE SCHEMAS
@@ -105,7 +105,9 @@ class UserLogin(BaseModel):
     password: str
 
     class Config:
-        json_schema_extra = {"example": {"email": "user@example.com", "password": "SecurePass123!"}}
+        json_schema_extra = {
+            "example": {"email": "user@example.com", "password": "SecurePass123!"}
+        }
 
 
 class UserUpdate(BaseModel):
@@ -334,5 +336,8 @@ class MessageWithEmail(Message):
 
     class Config:
         json_schema_extra = {
-            "example": {"message": "Verification email sent", "email": "user@example.com"}
+            "example": {
+                "message": "Verification email sent",
+                "email": "user@example.com",
+            }
         }

@@ -3,15 +3,15 @@ API dependencies for authentication, authorization, and common utilities
 """
 
 from typing import Optional
-from fastapi import Depends, HTTPException, status, Request
-from fastapi.security import HTTPBearer, HTTPAuthorizationCredentials
+
+from fastapi import Depends, HTTPException, Request, status
+from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.database import get_db
 from app.core.security import verify_token
-from app.models.user import User
 from app.crud import user as user_crud
-
+from app.models.user import User
 
 # ============================================
 # SECURITY SCHEMES
@@ -29,10 +29,9 @@ bearer_scheme = HTTPBearer(
 # AUTHENTICATION DEPENDENCIES
 # ============================================
 
+
 async def get_current_user(
-    credentials: Optional[HTTPAuthorizationCredentials] = Depends(
-        bearer_scheme
-    ),
+    credentials: Optional[HTTPAuthorizationCredentials] = Depends(bearer_scheme),
     db: AsyncSession = Depends(get_db),
 ) -> User:
     """
@@ -112,9 +111,7 @@ async def get_current_verified_user(
 
 
 async def get_optional_current_user(
-    credentials: Optional[HTTPAuthorizationCredentials] = Depends(
-        bearer_scheme
-    ),
+    credentials: Optional[HTTPAuthorizationCredentials] = Depends(bearer_scheme),
     db: AsyncSession = Depends(get_db),
 ) -> Optional[User]:
     """
@@ -151,6 +148,7 @@ async def get_optional_current_user(
 # RATE LIMITING DEPENDENCY
 # ============================================
 
+
 async def get_client_identifier(request: Request) -> str:
     """
     Get client identifier for rate limiting
@@ -179,6 +177,7 @@ async def get_client_identifier(request: Request) -> str:
 # ============================================
 # PAGINATION DEPENDENCY
 # ============================================
+
 
 class PaginationParams:
     """
@@ -215,6 +214,7 @@ class PaginationParams:
 # CRUD PERMISSION HELPERS
 # ============================================
 
+
 def verify_resource_ownership(
     resource_user_id: int,
     current_user: User,
@@ -242,6 +242,7 @@ def verify_resource_ownership(
 # VALIDATION HELPERS
 # ============================================
 
+
 def validate_positive_id(resource_id: int, resource_type: str = "ID") -> int:
     """
     Validate that an ID is positive
@@ -267,6 +268,7 @@ def validate_positive_id(resource_id: int, resource_type: str = "ID") -> int:
 # ============================================
 # DATABASE TRANSACTION HELPER
 # ============================================
+
 
 async def verify_db_connection(db: AsyncSession = Depends(get_db)) -> None:
     """

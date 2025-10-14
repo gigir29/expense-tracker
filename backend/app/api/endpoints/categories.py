@@ -2,25 +2,24 @@
 Category endpoints for managing expense categories
 """
 
-from fastapi import APIRouter, Depends, HTTPException, status, Query
+from fastapi import APIRouter, Depends, HTTPException, Query, status
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.core.database import get_db
-from app.core.redis import redis_client, make_cache_key
 from app.api.dependencies import (
-    get_current_verified_user,
     PaginationParams,
+    get_current_verified_user,
 )
+from app.core.database import get_db
+from app.core.redis import make_cache_key, redis_client
 from app.crud import category as category_crud
+from app.models.user import User
 from app.schemas.category import (
     CategoryCreate,
-    CategoryUpdate,
-    CategoryResponse,
-    CategoryWithExpenseCount,
     CategoryList,
+    CategoryResponse,
+    CategoryUpdate,
+    CategoryWithExpenseCount,
 )
-from app.models.user import User
-
 
 router = APIRouter(prefix="/categories", tags=["Categories"])
 
@@ -28,6 +27,7 @@ router = APIRouter(prefix="/categories", tags=["Categories"])
 # ============================================
 # LIST CATEGORIES
 # ============================================
+
 
 @router.get(
     "",
@@ -38,8 +38,7 @@ router = APIRouter(prefix="/categories", tags=["Categories"])
 )
 async def list_categories(
     include_system: bool = Query(
-        default=True,
-        description="Include system-wide categories in the results"
+        default=True, description="Include system-wide categories in the results"
     ),
     pagination: PaginationParams = Depends(),
     current_user: User = Depends(get_current_verified_user),
@@ -70,17 +69,12 @@ async def list_categories(
 
         if cached_system_cats is not None:
             # Got system categories from cache
-            system_categories = [
-                CategoryResponse(**cat) for cat in cached_system_cats
-            ]
+            system_categories = [CategoryResponse(**cat) for cat in cached_system_cats]
         else:
             # Fetch from database
-            system_categories_db = await category_crud.get_system_categories(
-                db=db
-            )
+            system_categories_db = await category_crud.get_system_categories(db=db)
             system_categories = [
-                CategoryResponse.model_validate(cat)
-                for cat in system_categories_db
+                CategoryResponse.model_validate(cat) for cat in system_categories_db
             ]
             # Cache for 1 hour
             await redis_client.set_json(
@@ -94,8 +88,7 @@ async def list_categories(
             db=db, user_id=current_user.id
         )
         user_categories = [
-            CategoryResponse.model_validate(cat)
-            for cat in user_categories_db
+            CategoryResponse.model_validate(cat) for cat in user_categories_db
         ]
 
         # Combine and apply pagination
@@ -127,9 +120,7 @@ async def list_categories(
         )
 
         return CategoryList(
-            categories=[
-                CategoryResponse.model_validate(cat) for cat in categories
-            ],
+            categories=[CategoryResponse.model_validate(cat) for cat in categories],
             total=total,
             system_count=0,  # Not including system categories
             user_count=total,  # All are user categories
@@ -179,16 +170,9 @@ async def list_categories_with_expense_counts(
     response_description="List of matching categories",
 )
 async def search_categories(
-    q: str = Query(
-        ...,
-        min_length=1,
-        description="Search term (minimum 1 character)"
-    ),
+    q: str = Query(..., min_length=1, description="Search term (minimum 1 character)"),
     limit: int = Query(
-        default=10,
-        ge=1,
-        le=50,
-        description="Maximum number of results"
+        default=10, ge=1, le=50, description="Maximum number of results"
     ),
     current_user: User = Depends(get_current_verified_user),
     db: AsyncSession = Depends(get_db),
@@ -227,6 +211,7 @@ async def search_categories(
 # ============================================
 # GET CATEGORY
 # ============================================
+
 
 @router.get(
     "/{category_id}",
@@ -280,6 +265,7 @@ async def get_category(
 # ============================================
 # CREATE CATEGORY
 # ============================================
+
 
 @router.post(
     "",
@@ -341,6 +327,7 @@ async def create_category(
 # ============================================
 # UPDATE CATEGORY
 # ============================================
+
 
 @router.put(
     "/{category_id}",
@@ -424,6 +411,7 @@ async def update_category(
 # DELETE CATEGORY
 # ============================================
 
+
 @router.delete(
     "/{category_id}",
     status_code=status.HTTP_204_NO_CONTENT,
@@ -503,6 +491,7 @@ async def delete_category(
 # ============================================
 # HELPER FUNCTIONS
 # ============================================
+
 
 async def invalidate_system_categories_cache():
     """

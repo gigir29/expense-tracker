@@ -6,15 +6,15 @@ import csv
 import io
 from datetime import date
 from typing import Optional
+
 from fastapi import APIRouter, Depends, Query, Response
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.core.database import get_db
 from app.api.dependencies import get_current_verified_user
+from app.core.database import get_db
 from app.crud import expense as expense_crud
-from app.schemas.expense import PaymentMethodEnum
 from app.models.user import User
-
+from app.schemas.expense import PaymentMethodEnum
 
 router = APIRouter(prefix="/exports", tags=["Exports"])
 
@@ -22,6 +22,7 @@ router = APIRouter(prefix="/exports", tags=["Exports"])
 # ============================================
 # EXPORT TO CSV
 # ============================================
+
 
 @router.get(
     "/csv",
@@ -38,22 +39,14 @@ router = APIRouter(prefix="/exports", tags=["Exports"])
 )
 async def export_expenses_to_csv(
     # Date filters
-    date_from: Optional[date] = Query(
-        None, description="Start date (YYYY-MM-DD)"
-    ),
-    date_to: Optional[date] = Query(
-        None, description="End date (YYYY-MM-DD)"
-    ),
+    date_from: Optional[date] = Query(None, description="Start date (YYYY-MM-DD)"),
+    date_to: Optional[date] = Query(None, description="End date (YYYY-MM-DD)"),
     month: Optional[int] = Query(
         None, ge=1, le=12, description="Filter by month (1-12)"
     ),
-    year: Optional[int] = Query(
-        None, ge=2000, le=2100, description="Filter by year"
-    ),
+    year: Optional[int] = Query(None, ge=2000, le=2100, description="Filter by year"),
     # Category filter
-    category_id: Optional[int] = Query(
-        None, gt=0, description="Filter by category ID"
-    ),
+    category_id: Optional[int] = Query(None, gt=0, description="Filter by category ID"),
     # Payment method filter
     payment_method: Optional[PaymentMethodEnum] = Query(
         None, description="Filter by payment method"
@@ -145,29 +138,33 @@ async def export_expenses_to_csv(
     writer = csv.writer(output)
 
     # Write header
-    writer.writerow([
-        "ID",
-        "Date",
-        "Amount",
-        "Category",
-        "Description",
-        "Payment Method",
-        "Created At",
-        "Status",
-    ])
+    writer.writerow(
+        [
+            "ID",
+            "Date",
+            "Amount",
+            "Category",
+            "Description",
+            "Payment Method",
+            "Created At",
+            "Status",
+        ]
+    )
 
     # Write data rows
     for expense in expenses:
-        writer.writerow([
-            expense.id,
-            expense.date.isoformat(),
-            float(expense.amount),
-            expense.category.name if expense.category else "Unknown",
-            expense.description or "",
-            expense.payment_method.value,
-            expense.created_at.isoformat(),
-            "Deleted" if expense.deleted_at else "Active",
-        ])
+        writer.writerow(
+            [
+                expense.id,
+                expense.date.isoformat(),
+                float(expense.amount),
+                expense.category.name if expense.category else "Unknown",
+                expense.description or "",
+                expense.payment_method.value,
+                expense.created_at.isoformat(),
+                "Deleted" if expense.deleted_at else "Active",
+            ]
+        )
 
     # Prepare response
     output.seek(0)
@@ -182,15 +179,14 @@ async def export_expenses_to_csv(
     return Response(
         content=csv_content,
         media_type="text/csv",
-        headers={
-            "Content-Disposition": f"attachment; filename={filename}"
-        },
+        headers={"Content-Disposition": f"attachment; filename={filename}"},
     )
 
 
 # ============================================
 # EXPORT TO PDF
 # ============================================
+
 
 @router.get(
     "/pdf",
@@ -208,18 +204,12 @@ async def export_expenses_to_csv(
 )
 async def export_expenses_to_pdf(
     # Date filters
-    date_from: Optional[date] = Query(
-        None, description="Start date (YYYY-MM-DD)"
-    ),
-    date_to: Optional[date] = Query(
-        None, description="End date (YYYY-MM-DD)"
-    ),
+    date_from: Optional[date] = Query(None, description="Start date (YYYY-MM-DD)"),
+    date_to: Optional[date] = Query(None, description="End date (YYYY-MM-DD)"),
     month: Optional[int] = Query(
         None, ge=1, le=12, description="Filter by month (1-12)"
     ),
-    year: Optional[int] = Query(
-        None, ge=2000, le=2100, description="Filter by year"
-    ),
+    year: Optional[int] = Query(None, ge=2000, le=2100, description="Filter by year"),
     current_user: User = Depends(get_current_verified_user),
     db: AsyncSession = Depends(get_db),
 ):
@@ -267,15 +257,15 @@ async def export_expenses_to_pdf(
     try:
         from reportlab.lib import colors
         from reportlab.lib.pagesizes import letter
-        from reportlab.platypus import (
-            SimpleDocTemplate,
-            Table,
-            TableStyle,
-            Paragraph,
-            Spacer,
-        )
         from reportlab.lib.styles import getSampleStyleSheet
         from reportlab.lib.units import inch
+        from reportlab.platypus import (
+            Paragraph,
+            SimpleDocTemplate,
+            Spacer,
+            Table,
+            TableStyle,
+        )
     except ImportError:
         # If reportlab is not installed, return error message
         return Response(
@@ -322,9 +312,7 @@ async def export_expenses_to_pdf(
         expenses = await expense_crud.get_all(
             db=db, user_id=current_user.id, skip=0, limit=1000
         )
-        stats = await expense_crud.get_summary_stats(
-            db=db, user_id=current_user.id
-        )
+        stats = await expense_crud.get_summary_stats(db=db, user_id=current_user.id)
         period_str = "All Time"
 
     # Create PDF in memory
@@ -357,24 +345,24 @@ async def export_expenses_to_pdf(
 
     summary_table = Table(summary_data, colWidths=[2.5 * inch, 2.5 * inch])
     summary_table.setStyle(
-        TableStyle([
-            ("BACKGROUND", (0, 0), (-1, 0), colors.grey),
-            ("TEXTCOLOR", (0, 0), (-1, 0), colors.whitesmoke),
-            ("ALIGN", (0, 0), (-1, -1), "CENTER"),
-            ("FONTNAME", (0, 0), (-1, 0), "Helvetica-Bold"),
-            ("FONTSIZE", (0, 0), (-1, 0), 12),
-            ("BOTTOMPADDING", (0, 0), (-1, 0), 12),
-            ("BACKGROUND", (0, 1), (-1, -1), colors.beige),
-            ("GRID", (0, 0), (-1, -1), 1, colors.black),
-        ])
+        TableStyle(
+            [
+                ("BACKGROUND", (0, 0), (-1, 0), colors.grey),
+                ("TEXTCOLOR", (0, 0), (-1, 0), colors.whitesmoke),
+                ("ALIGN", (0, 0), (-1, -1), "CENTER"),
+                ("FONTNAME", (0, 0), (-1, 0), "Helvetica-Bold"),
+                ("FONTSIZE", (0, 0), (-1, 0), 12),
+                ("BOTTOMPADDING", (0, 0), (-1, 0), 12),
+                ("BACKGROUND", (0, 1), (-1, -1), colors.beige),
+                ("GRID", (0, 0), (-1, -1), 1, colors.black),
+            ]
+        )
     )
     elements.append(summary_table)
     elements.append(Spacer(1, 0.3 * inch))
 
     # Expense List
-    expense_title = Paragraph(
-        "<b>Expense Details (Latest 100)</b>", styles["Heading2"]
-    )
+    expense_title = Paragraph("<b>Expense Details (Latest 100)</b>", styles["Heading2"])
     elements.append(expense_title)
     elements.append(Spacer(1, 0.1 * inch))
 
@@ -382,29 +370,33 @@ async def export_expenses_to_pdf(
     expense_data = [["Date", "Amount", "Category", "Description"]]
 
     for expense in expenses[:100]:  # Limit to 100 for PDF
-        expense_data.append([
-            expense.date.strftime("%Y-%m-%d"),
-            f"${float(expense.amount):.2f}",
-            (expense.category.name if expense.category else "Unknown")[:20],
-            (expense.description or "")[:30],
-        ])
+        expense_data.append(
+            [
+                expense.date.strftime("%Y-%m-%d"),
+                f"${float(expense.amount):.2f}",
+                (expense.category.name if expense.category else "Unknown")[:20],
+                (expense.description or "")[:30],
+            ]
+        )
 
     expense_table = Table(
         expense_data,
         colWidths=[1 * inch, 1 * inch, 1.5 * inch, 2.5 * inch],
     )
     expense_table.setStyle(
-        TableStyle([
-            ("BACKGROUND", (0, 0), (-1, 0), colors.grey),
-            ("TEXTCOLOR", (0, 0), (-1, 0), colors.whitesmoke),
-            ("ALIGN", (0, 0), (-1, -1), "LEFT"),
-            ("FONTNAME", (0, 0), (-1, 0), "Helvetica-Bold"),
-            ("FONTSIZE", (0, 0), (-1, 0), 10),
-            ("BOTTOMPADDING", (0, 0), (-1, 0), 12),
-            ("BACKGROUND", (0, 1), (-1, -1), colors.lightgrey),
-            ("GRID", (0, 0), (-1, -1), 0.5, colors.black),
-            ("FONTSIZE", (0, 1), (-1, -1), 8),
-        ])
+        TableStyle(
+            [
+                ("BACKGROUND", (0, 0), (-1, 0), colors.grey),
+                ("TEXTCOLOR", (0, 0), (-1, 0), colors.whitesmoke),
+                ("ALIGN", (0, 0), (-1, -1), "LEFT"),
+                ("FONTNAME", (0, 0), (-1, 0), "Helvetica-Bold"),
+                ("FONTSIZE", (0, 0), (-1, 0), 10),
+                ("BOTTOMPADDING", (0, 0), (-1, 0), 12),
+                ("BACKGROUND", (0, 1), (-1, -1), colors.lightgrey),
+                ("GRID", (0, 0), (-1, -1), 0.5, colors.black),
+                ("FONTSIZE", (0, 1), (-1, -1), 8),
+            ]
+        )
     )
     elements.append(expense_table)
 
@@ -424,7 +416,5 @@ async def export_expenses_to_pdf(
     return Response(
         content=pdf_content,
         media_type="application/pdf",
-        headers={
-            "Content-Disposition": f"attachment; filename={filename}"
-        },
+        headers={"Content-Disposition": f"attachment; filename={filename}"},
     )

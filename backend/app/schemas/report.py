@@ -4,6 +4,7 @@ Report and statistics schemas for expense analysis
 
 from datetime import date
 from typing import Optional
+
 from pydantic import BaseModel, Field, field_validator
 
 from app.schemas.expense import (
@@ -12,10 +13,10 @@ from app.schemas.expense import (
     ExpenseSummary,
 )
 
-
 # ============================================
 # REQUEST SCHEMAS
 # ============================================
+
 
 class ReportDateRange(BaseModel):
     """
@@ -64,9 +65,7 @@ class CompareMonthsRequest(BaseModel):
 
     @field_validator("months")
     @classmethod
-    def validate_months(
-        cls, v: list[tuple[int, int]]
-    ) -> list[tuple[int, int]]:
+    def validate_months(cls, v: list[tuple[int, int]]) -> list[tuple[int, int]]:
         """Validate month tuples"""
         for month, year in v:
             if not (1 <= month <= 12):
@@ -76,14 +75,13 @@ class CompareMonthsRequest(BaseModel):
         return v
 
     class Config:
-        json_schema_extra = {
-            "example": {"months": [[10, 2025], [9, 2025], [8, 2025]]}
-        }
+        json_schema_extra = {"example": {"months": [[10, 2025], [9, 2025], [8, 2025]]}}
 
 
 # ============================================
 # RESPONSE SCHEMAS
 # ============================================
+
 
 class MonthlyReport(BaseModel):
     """
@@ -285,6 +283,7 @@ class YearlyReport(BaseModel):
 # ============================================
 # STATISTICS SCHEMAS
 # ============================================
+
 
 class SpendingStats(BaseModel):
     """

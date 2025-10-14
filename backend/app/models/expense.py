@@ -3,12 +3,23 @@ Expense model
 Represents individual expense records for users
 """
 
-from datetime import datetime, date
-from typing import Optional
-from decimal import Decimal
-from sqlalchemy import String, Integer, Numeric, ForeignKey, DateTime, Date, Text, Enum, func
-from sqlalchemy.orm import Mapped, mapped_column, relationship
 import enum
+from datetime import date, datetime
+from decimal import Decimal
+from typing import Optional
+
+from sqlalchemy import (
+    Date,
+    DateTime,
+    Enum,
+    ForeignKey,
+    Integer,
+    Numeric,
+    String,
+    Text,
+    func,
+)
+from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.core.database import Base
 
@@ -50,7 +61,10 @@ class Expense(Base):
         Integer, ForeignKey("users.id", ondelete="CASCADE"), nullable=False, index=True
     )
     category_id: Mapped[int] = mapped_column(
-        Integer, ForeignKey("categories.id", ondelete="RESTRICT"), nullable=False, index=True
+        Integer,
+        ForeignKey("categories.id", ondelete="RESTRICT"),
+        nullable=False,
+        index=True,
     )
 
     # Expense Information
@@ -70,7 +84,10 @@ class Expense(Base):
         DateTime(timezone=True), nullable=False, server_default=func.now()
     )
     updated_at: Mapped[datetime] = mapped_column(
-        DateTime(timezone=True), nullable=False, server_default=func.now(), onupdate=func.now()
+        DateTime(timezone=True),
+        nullable=False,
+        server_default=func.now(),
+        onupdate=func.now(),
     )
 
     # Soft Delete

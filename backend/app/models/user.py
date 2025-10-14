@@ -5,7 +5,8 @@ Represents users in the system with authentication and profile information
 
 from datetime import datetime
 from typing import Optional
-from sqlalchemy import String, Boolean, DateTime, func
+
+from sqlalchemy import Boolean, DateTime, String, func
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.core.database import Base
@@ -35,7 +36,9 @@ class User(Base):
     id: Mapped[int] = mapped_column(primary_key=True, index=True)
 
     # Authentication
-    email: Mapped[str] = mapped_column(String(255), unique=True, index=True, nullable=False)
+    email: Mapped[str] = mapped_column(
+        String(255), unique=True, index=True, nullable=False
+    )
     hashed_password: Mapped[str] = mapped_column(String(255), nullable=False)
 
     # Profile Information
@@ -53,28 +56,24 @@ class User(Base):
         DateTime(timezone=True), nullable=False, server_default=func.now()
     )
     updated_at: Mapped[datetime] = mapped_column(
-        DateTime(timezone=True), nullable=False, server_default=func.now(), onupdate=func.now()
+        DateTime(timezone=True),
+        nullable=False,
+        server_default=func.now(),
+        onupdate=func.now(),
     )
 
     # Relationships
     expenses: Mapped[list["Expense"]] = relationship(
-        "Expense",
-        back_populates="user",
-        cascade="all, delete-orphan"
+        "Expense", back_populates="user", cascade="all, delete-orphan"
     )
     categories: Mapped[list["Category"]] = relationship(
-        "Category",
-        back_populates="user"
+        "Category", back_populates="user"
     )
     email_verification_tokens: Mapped[list["EmailVerificationToken"]] = relationship(
-        "EmailVerificationToken",
-        back_populates="user",
-        cascade="all, delete-orphan"
+        "EmailVerificationToken", back_populates="user", cascade="all, delete-orphan"
     )
     password_reset_tokens: Mapped[list["PasswordResetToken"]] = relationship(
-        "PasswordResetToken",
-        back_populates="user",
-        cascade="all, delete-orphan"
+        "PasswordResetToken", back_populates="user", cascade="all, delete-orphan"
     )
 
     def __repr__(self) -> str:

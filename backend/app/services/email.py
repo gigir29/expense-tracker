@@ -4,16 +4,15 @@ Uses async SMTP with Jinja2 templates
 """
 
 import logging
+from email.mime.multipart import MIMEMultipart
+from email.mime.text import MIMEText
 from pathlib import Path
 from typing import Optional
-from email.mime.text import MIMEText
-from email.mime.multipart import MIMEMultipart
 
 import aiosmtplib
 from jinja2 import Environment, FileSystemLoader, select_autoescape
 
 from app.core.config import settings
-
 
 logger = logging.getLogger(__name__)
 
@@ -60,9 +59,7 @@ class EmailService:
             True if email sent successfully, False otherwise
         """
         if not settings.smtp_configured:
-            logger.warning(
-                "SMTP not configured, skipping email send to %s", to_email
-            )
+            logger.warning("SMTP not configured, skipping email send to %s", to_email)
             return False
 
         try:
@@ -98,9 +95,7 @@ class EmailService:
             logger.error("Failed to send email to %s: %s", to_email, str(e))
             return False
 
-    def render_template(
-        self, template_name: str, **context
-    ) -> tuple[str, str]:
+    def render_template(self, template_name: str, **context) -> tuple[str, str]:
         """
         Render email template with context
 
@@ -118,9 +113,7 @@ class EmailService:
 
             # Try to render text template, fallback to basic text
             try:
-                text_template = jinja_env.get_template(
-                    f"{template_name}.txt"
-                )
+                text_template = jinja_env.get_template(f"{template_name}.txt")
                 text_content = text_template.render(**context)
             except Exception:
                 # Generate basic text version from HTML
@@ -205,9 +198,7 @@ class EmailService:
             text_content=text_content,
         )
 
-    async def send_welcome_email(
-        self, to_email: str, full_name: str
-    ) -> bool:
+    async def send_welcome_email(self, to_email: str, full_name: str) -> bool:
         """
         Send welcome email after successful verification
 
@@ -232,9 +223,7 @@ class EmailService:
             text_content=text_content,
         )
 
-    async def send_password_changed_email(
-        self, to_email: str, full_name: str
-    ) -> bool:
+    async def send_password_changed_email(self, to_email: str, full_name: str) -> bool:
         """
         Send notification email after password change
 
@@ -281,9 +270,7 @@ async def send_password_reset_email(
     to_email: str, full_name: str, reset_token: str
 ) -> bool:
     """Send password reset email"""
-    reset_link = (
-        f"{settings.FRONTEND_URL}/reset-password?token={reset_token}"
-    )
+    reset_link = f"{settings.FRONTEND_URL}/reset-password?token={reset_token}"
     return await email_service.send_password_reset_email(
         to_email, full_name, reset_link
     )
@@ -294,10 +281,6 @@ async def send_welcome_email(to_email: str, full_name: str) -> bool:
     return await email_service.send_welcome_email(to_email, full_name)
 
 
-async def send_password_changed_email(
-    to_email: str, full_name: str
-) -> bool:
+async def send_password_changed_email(to_email: str, full_name: str) -> bool:
     """Send password changed notification"""
-    return await email_service.send_password_changed_email(
-        to_email, full_name
-    )
+    return await email_service.send_password_changed_email(to_email, full_name)

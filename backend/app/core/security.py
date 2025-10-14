@@ -4,13 +4,12 @@ Security utilities for password hashing, JWT tokens, and authentication
 
 import secrets
 from datetime import datetime, timedelta, timezone
-from typing import Optional, Any
+from typing import Any, Optional
 
-from jose import jwt, JWTError
+from jose import JWTError, jwt
 from passlib.context import CryptContext
 
 from app.core.config import settings
-
 
 # ============================================
 # PASSWORD HASHING
@@ -79,9 +78,8 @@ def needs_rehash(hashed_password: str) -> bool:
 # JWT TOKEN GENERATION
 # ============================================
 
-def create_access_token(
-    subject: int, expires_delta: Optional[timedelta] = None
-) -> str:
+
+def create_access_token(subject: int, expires_delta: Optional[timedelta] = None) -> str:
     """
     Create a JWT access token
 
@@ -96,9 +94,7 @@ def create_access_token(
     if expires_delta:
         expire = now + expires_delta
     else:
-        expire = now + timedelta(
-            minutes=settings.ACCESS_TOKEN_EXPIRE_MINUTES
-        )
+        expire = now + timedelta(minutes=settings.ACCESS_TOKEN_EXPIRE_MINUTES)
 
     to_encode = {
         "sub": str(subject),
@@ -130,9 +126,7 @@ def create_refresh_token(
     if expires_delta:
         expire = now + expires_delta
     else:
-        expire = now + timedelta(
-            days=settings.REFRESH_TOKEN_EXPIRE_DAYS
-        )
+        expire = now + timedelta(days=settings.REFRESH_TOKEN_EXPIRE_DAYS)
 
     to_encode = {
         "sub": str(subject),
@@ -201,6 +195,7 @@ def verify_token(token: str, token_type: str = "access") -> Optional[int]:
 # SECURE TOKEN GENERATION
 # ============================================
 
+
 def generate_secure_token(length: int = 32) -> str:
     """
     Generate a secure random token for email verification,
@@ -232,6 +227,7 @@ def generate_verification_code(length: int = 6) -> str:
 # PASSWORD VALIDATION
 # ============================================
 
+
 def validate_password_strength(password: str) -> tuple[bool, list[str]]:
     """
     Validate password strength and return detailed feedback
@@ -259,7 +255,7 @@ def validate_password_strength(password: str) -> tuple[bool, list[str]]:
     if not any(c.isdigit() for c in password):
         errors.append("Password must contain at least one digit")
 
-    special_chars = "!@#$%^&*(),.?\":{}|<>"
+    special_chars = '!@#$%^&*(),.?":{}|<>'
     if not any(c in special_chars for c in password):
         errors.append("Password must contain at least one special character")
 
@@ -281,6 +277,7 @@ def validate_password_strength(password: str) -> tuple[bool, list[str]]:
 # TIMING-SAFE COMPARISON
 # ============================================
 
+
 def constant_time_compare(val1: str, val2: str) -> bool:
     """
     Perform timing-safe string comparison to prevent timing attacks
@@ -298,6 +295,7 @@ def constant_time_compare(val1: str, val2: str) -> bool:
 # ============================================
 # TOKEN EXPIRATION
 # ============================================
+
 
 def is_token_expired(expiration_time: datetime) -> bool:
     """
@@ -332,6 +330,7 @@ def get_token_expiration(minutes: Optional[int] = None) -> datetime:
 # API KEY GENERATION (for future use)
 # ============================================
 
+
 def generate_api_key() -> str:
     """
     Generate a secure API key
@@ -345,6 +344,7 @@ def generate_api_key() -> str:
 # ============================================
 # RATE LIMITING HELPERS
 # ============================================
+
 
 def get_rate_limit_key(identifier: str, endpoint: str) -> str:
     """

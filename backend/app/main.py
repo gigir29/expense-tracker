@@ -3,12 +3,16 @@ Expense Tracker API - Main Application
 FastAPI application setup with middleware, CORS, and API routes
 """
 
+import logging
 from contextlib import asynccontextmanager
+
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.middleware.trustedhost import TrustedHostMiddleware
 from fastapi.responses import JSONResponse
-import logging
+
+# API router
+from app.api.router import api_router
 
 # Core configuration
 from app.core.config import settings
@@ -17,9 +21,6 @@ from app.core.redis import redis_client
 
 # Middleware
 from app.middleware import RateLimitMiddleware
-
-# API router
-from app.api.router import api_router
 
 # Configure logging
 logging.basicConfig(
@@ -90,19 +91,22 @@ tags_metadata = [
     {
         "name": "Authentication",
         "description": (
-            "Endpoints para registro, login, verificación de email " "y gestión de contraseñas."
+            "Endpoints para registro, login, verificación de email "
+            "y gestión de contraseñas."
         ),
     },
     {
         "name": "Categories",
         "description": (
-            "Gestión de categorías de gastos. Incluye categorías " "del sistema y personalizadas."
+            "Gestión de categorías de gastos. Incluye categorías "
+            "del sistema y personalizadas."
         ),
     },
     {
         "name": "Expenses",
         "description": (
-            "CRUD completo de gastos con filtros, soft-delete " "y resumen de estadísticas."
+            "CRUD completo de gastos con filtros, soft-delete "
+            "y resumen de estadísticas."
         ),
     },
     {
@@ -114,11 +118,15 @@ tags_metadata = [
     },
     {
         "name": "Exports",
-        "description": ("Exportación de datos en formatos CSV y PDF " "con filtros configurables."),
+        "description": (
+            "Exportación de datos en formatos CSV y PDF " "con filtros configurables."
+        ),
     },
     {
         "name": "Health",
-        "description": ("Endpoints para verificar el estado de la API " "y sus dependencias."),
+        "description": (
+            "Endpoints para verificar el estado de la API " "y sus dependencias."
+        ),
     },
 ]
 
@@ -181,7 +189,8 @@ if settings.RATE_LIMIT_ENABLED:
 async def not_found_handler(request, exc):  # noqa: ARG001
     """Handle 404 errors"""
     return JSONResponse(
-        status_code=404, content={"detail": "Resource not found", "path": str(request.url.path)}
+        status_code=404,
+        content={"detail": "Resource not found", "path": str(request.url.path)},
     )
 
 
@@ -191,7 +200,10 @@ async def internal_error_handler(request, exc):  # noqa: ARG001
     logger.error("Internal server error: %s", exc)
     return JSONResponse(
         status_code=500,
-        content={"detail": "Internal server error", "message": "An unexpected error occurred"},
+        content={
+            "detail": "Internal server error",
+            "message": "An unexpected error occurred",
+        },
     )
 
 

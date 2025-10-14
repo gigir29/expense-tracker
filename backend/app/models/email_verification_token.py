@@ -3,11 +3,12 @@ Email Verification Token model
 Handles email verification tokens for new users
 """
 
+import secrets
 from datetime import datetime, timedelta
 from typing import Optional
-from sqlalchemy import String, Integer, ForeignKey, DateTime, Boolean, func
+
+from sqlalchemy import Boolean, DateTime, ForeignKey, Integer, String, func
 from sqlalchemy.orm import Mapped, mapped_column, relationship
-import secrets
 
 from app.core.database import Base
 
@@ -40,7 +41,9 @@ class EmailVerificationToken(Base):
     )
 
     # Token Information
-    token: Mapped[str] = mapped_column(String(255), unique=True, nullable=False, index=True)
+    token: Mapped[str] = mapped_column(
+        String(255), unique=True, nullable=False, index=True
+    )
 
     # Expiration
     expires_at: Mapped[datetime] = mapped_column(
@@ -60,7 +63,9 @@ class EmailVerificationToken(Base):
     )
 
     # Relationships
-    user: Mapped["User"] = relationship("User", back_populates="email_verification_tokens")
+    user: Mapped["User"] = relationship(
+        "User", back_populates="email_verification_tokens"
+    )
 
     def __repr__(self) -> str:
         """String representation of EmailVerificationToken"""
@@ -160,4 +165,3 @@ class EmailVerificationToken(Base):
             Expiration datetime
         """
         return datetime.utcnow() + timedelta(hours=hours)
-

@@ -2,9 +2,10 @@
 CRUD operations for EmailVerificationToken model
 """
 
-from typing import Optional
 from datetime import datetime, timezone
-from sqlalchemy import select, and_
+from typing import Optional
+
+from sqlalchemy import and_, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.models.email_verification_token import EmailVerificationToken
@@ -24,9 +25,7 @@ async def get_by_token(
         EmailVerificationToken if found, None otherwise
     """
     result = await db.execute(
-        select(EmailVerificationToken).where(
-            EmailVerificationToken.token == token
-        )
+        select(EmailVerificationToken).where(EmailVerificationToken.token == token)
     )
     return result.scalar_one_or_none()
 
@@ -162,9 +161,7 @@ async def revoke(
     return verification_token
 
 
-async def revoke_all_for_user(
-    db: AsyncSession, user_id: int
-) -> int:
+async def revoke_all_for_user(db: AsyncSession, user_id: int) -> int:
     """
     Revoke all active email verification tokens for a user
 
@@ -198,9 +195,7 @@ async def revoke_all_for_user(
     return len(tokens_list)
 
 
-async def delete(
-    db: AsyncSession, verification_token: EmailVerificationToken
-) -> None:
+async def delete(db: AsyncSession, verification_token: EmailVerificationToken) -> None:
     """
     Delete an email verification token (hard delete)
 
@@ -227,9 +222,7 @@ async def delete_expired(db: AsyncSession) -> int:
     now = datetime.now(timezone.utc)
 
     result = await db.execute(
-        select(EmailVerificationToken).where(
-            EmailVerificationToken.expires_at <= now
-        )
+        select(EmailVerificationToken).where(EmailVerificationToken.expires_at <= now)
     )
     tokens = list(result.scalars().all())
 
@@ -274,9 +267,7 @@ async def delete_verified_tokens(db: AsyncSession, days_old: int = 7) -> int:
     return len(tokens)
 
 
-async def has_pending_verification(
-    db: AsyncSession, user_id: int
-) -> bool:
+async def has_pending_verification(db: AsyncSession, user_id: int) -> bool:
     """
     Check if user has a pending (valid, not expired) verification token
 
@@ -290,14 +281,16 @@ async def has_pending_verification(
     now = datetime.now(timezone.utc)
 
     result = await db.execute(
-        select(EmailVerificationToken).where(
+        select(EmailVerificationToken)
+        .where(
             and_(
                 EmailVerificationToken.user_id == user_id,
                 EmailVerificationToken.expires_at > now,
                 EmailVerificationToken.verified_at.is_(None),
                 EmailVerificationToken.is_revoked.is_(False),
             )
-        ).limit(1)
+        )
+        .limit(1)
     )
 
     token = result.scalar_one_or_none()

@@ -4,8 +4,7 @@ Main API router that includes all endpoint routers
 
 from fastapi import APIRouter
 
-from app.api.endpoints import auth, categories, expenses, reports, exports
-
+from app.api.endpoints import auth, categories, expenses, exports, reports
 
 # Create main API router
 api_router = APIRouter()

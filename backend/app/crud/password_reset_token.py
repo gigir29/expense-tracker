@@ -2,17 +2,16 @@
 CRUD operations for PasswordResetToken model
 """
 
-from typing import Optional
 from datetime import datetime, timezone
-from sqlalchemy import select, and_
+from typing import Optional
+
+from sqlalchemy import and_, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.models.password_reset_token import PasswordResetToken
 
 
-async def get_by_token(
-    db: AsyncSession, token: str
-) -> Optional[PasswordResetToken]:
+async def get_by_token(db: AsyncSession, token: str) -> Optional[PasswordResetToken]:
     """
     Get password reset token by token string
 
@@ -29,9 +28,7 @@ async def get_by_token(
     return result.scalar_one_or_none()
 
 
-async def get_valid_token(
-    db: AsyncSession, token: str
-) -> Optional[PasswordResetToken]:
+async def get_valid_token(db: AsyncSession, token: str) -> Optional[PasswordResetToken]:
     """
     Get a valid (not expired, not used, not revoked) password reset token
 
@@ -71,9 +68,7 @@ async def get_by_user(
     Returns:
         List of password reset tokens
     """
-    query = select(PasswordResetToken).where(
-        PasswordResetToken.user_id == user_id
-    )
+    query = select(PasswordResetToken).where(PasswordResetToken.user_id == user_id)
 
     if not include_used:
         query = query.where(PasswordResetToken.used_at.is_(None))
@@ -159,9 +154,7 @@ async def revoke(
     return reset_token
 
 
-async def revoke_all_for_user(
-    db: AsyncSession, user_id: int
-) -> int:
+async def revoke_all_for_user(db: AsyncSession, user_id: int) -> int:
     """
     Revoke all active password reset tokens for a user
 
@@ -195,9 +188,7 @@ async def revoke_all_for_user(
     return len(tokens_list)
 
 
-async def delete(
-    db: AsyncSession, reset_token: PasswordResetToken
-) -> None:
+async def delete(db: AsyncSession, reset_token: PasswordResetToken) -> None:
     """
     Delete a password reset token (hard delete)
 
@@ -224,9 +215,7 @@ async def delete_expired(db: AsyncSession) -> int:
     now = datetime.now(timezone.utc)
 
     result = await db.execute(
-        select(PasswordResetToken).where(
-            PasswordResetToken.expires_at <= now
-        )
+        select(PasswordResetToken).where(PasswordResetToken.expires_at <= now)
     )
     tokens = list(result.scalars().all())
 

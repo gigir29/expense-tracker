@@ -2,9 +2,9 @@
 Common schemas for API responses
 """
 
-from typing import Optional, Any, Dict
-from pydantic import BaseModel
+from typing import Any, Dict, Optional
 
+from pydantic import BaseModel
 
 # ============================================
 # ERROR RESPONSE SCHEMAS
@@ -101,15 +101,11 @@ COMMON_RESPONSES = {
                 "examples": {
                     "duplicate": {
                         "summary": "Duplicate resource",
-                        "value": {
-                            "detail": "Category with this name already exists"
-                        },
+                        "value": {"detail": "Category with this name already exists"},
                     },
                     "invalid_operation": {
                         "summary": "Invalid operation",
-                        "value": {
-                            "detail": "Cannot delete category with expenses"
-                        },
+                        "value": {"detail": "Cannot delete category with expenses"},
                     },
                 }
             }
@@ -117,27 +113,17 @@ COMMON_RESPONSES = {
     },
     401: {
         "description": "Unauthorized",
-        "content": {
-            "application/json": {
-                "example": {"detail": "Not authenticated"}
-            }
-        },
+        "content": {"application/json": {"example": {"detail": "Not authenticated"}}},
     },
     403: {
         "description": "Forbidden",
         "content": {
-            "application/json": {
-                "example": {"detail": "Not enough permissions"}
-            }
+            "application/json": {"example": {"detail": "Not enough permissions"}}
         },
     },
     404: {
         "description": "Not Found",
-        "content": {
-            "application/json": {
-                "example": {"detail": "Resource not found"}
-            }
-        },
+        "content": {"application/json": {"example": {"detail": "Resource not found"}}},
     },
     422: {
         "description": "Validation Error",
@@ -155,4 +141,3 @@ COMMON_RESPONSES = {
         },
     },
 }
-

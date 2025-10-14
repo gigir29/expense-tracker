@@ -5,7 +5,8 @@ Represents expense categories (both system-wide and user-created)
 
 from datetime import datetime
 from typing import Optional
-from sqlalchemy import String, Boolean, Integer, ForeignKey, DateTime, func
+
+from sqlalchemy import Boolean, DateTime, ForeignKey, Integer, String, func
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.core.database import Base
@@ -45,29 +46,34 @@ class Category(Base):
 
     # Display Properties
     color: Mapped[Optional[str]] = mapped_column(
-        String(7), nullable=True, default="#6B7280"  # #RRGGBB format  # Gray color as default
+        String(7),
+        nullable=True,
+        default="#6B7280",  # #RRGGBB format  # Gray color as default
     )
-    icon: Mapped[Optional[str]] = mapped_column(String(50), nullable=True, default="category")
+    icon: Mapped[Optional[str]] = mapped_column(
+        String(50), nullable=True, default="category"
+    )
 
     # System Flag
-    is_system: Mapped[bool] = mapped_column(Boolean, nullable=False, default=False, index=True)
+    is_system: Mapped[bool] = mapped_column(
+        Boolean, nullable=False, default=False, index=True
+    )
 
     # Timestamps
     created_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), nullable=False, server_default=func.now()
     )
     updated_at: Mapped[datetime] = mapped_column(
-        DateTime(timezone=True), nullable=False, server_default=func.now(), onupdate=func.now()
+        DateTime(timezone=True),
+        nullable=False,
+        server_default=func.now(),
+        onupdate=func.now(),
     )
 
     # Relationships
-    user: Mapped[Optional["User"]] = relationship(
-        "User",
-        back_populates="categories"
-    )
+    user: Mapped[Optional["User"]] = relationship("User", back_populates="categories")
     expenses: Mapped[list["Expense"]] = relationship(
-        "Expense",
-        back_populates="category"
+        "Expense", back_populates="category"
     )
 
     def __repr__(self) -> str:

@@ -3,7 +3,8 @@ CRUD operations for Category model
 """
 
 from typing import Optional
-from sqlalchemy import select, func, and_, or_
+
+from sqlalchemy import and_, func, or_, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.models.category import Category
@@ -104,16 +105,12 @@ async def get_system_categories(db: AsyncSession) -> list[Category]:
         List of system categories
     """
     result = await db.execute(
-        select(Category)
-        .where(Category.user_id.is_(None))
-        .order_by(Category.name)
+        select(Category).where(Category.user_id.is_(None)).order_by(Category.name)
     )
     return list(result.scalars().all())
 
 
-async def get_user_categories(
-    db: AsyncSession, user_id: int
-) -> list[Category]:
+async def get_user_categories(db: AsyncSession, user_id: int) -> list[Category]:
     """
     Get all user-created categories
 
@@ -125,9 +122,7 @@ async def get_user_categories(
         List of user categories
     """
     result = await db.execute(
-        select(Category)
-        .where(Category.user_id == user_id)
-        .order_by(Category.name)
+        select(Category).where(Category.user_id == user_id).order_by(Category.name)
     )
     return list(result.scalars().all())
 
@@ -152,9 +147,7 @@ async def create(
     Returns:
         Created category
     """
-    category = Category(
-        name=name, user_id=user_id, color=color, icon=icon
-    )
+    category = Category(name=name, user_id=user_id, color=color, icon=icon)
 
     db.add(category)
     await db.commit()
@@ -163,9 +156,7 @@ async def create(
     return category
 
 
-async def update(
-    db: AsyncSession, category: Category, **kwargs
-) -> Category:
+async def update(db: AsyncSession, category: Category, **kwargs) -> Category:
     """
     Update category fields
 
@@ -205,9 +196,7 @@ async def delete(db: AsyncSession, category: Category) -> None:
     await db.commit()
 
 
-async def count_all(
-    db: AsyncSession, user_id: Optional[int] = None
-) -> int:
+async def count_all(db: AsyncSession, user_id: Optional[int] = None) -> int:
     """
     Count all categories
 
@@ -306,9 +295,7 @@ async def get_with_expense_count(
                 Expense.deleted_at.is_(None),  # Only non-deleted expenses
             ),
         )
-        .where(
-            or_(Category.user_id == user_id, Category.user_id.is_(None))
-        )
+        .where(or_(Category.user_id == user_id, Category.user_id.is_(None)))
         .group_by(Category.id)
         .order_by(Category.name)
         .offset(skip)
@@ -318,9 +305,7 @@ async def get_with_expense_count(
     result = await db.execute(query)
     rows = result.all()
 
-    return [
-        {"category": row[0], "expense_count": row[1]} for row in rows
-    ]
+    return [{"category": row[0], "expense_count": row[1]} for row in rows]
 
 
 async def search_categories(
@@ -341,9 +326,7 @@ async def search_categories(
     Returns:
         List of matching categories
     """
-    query = select(Category).where(
-        Category.name.ilike(f"%{search_term}%")
-    )
+    query = select(Category).where(Category.name.ilike(f"%{search_term}%"))
 
     if user_id is not None:
         query = query.where(

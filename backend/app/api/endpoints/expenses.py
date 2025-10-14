@@ -4,31 +4,31 @@ Expense endpoints for managing personal expenses
 
 from datetime import date
 from typing import Optional
-from fastapi import APIRouter, Depends, HTTPException, status, Query
+
+from fastapi import APIRouter, Depends, HTTPException, Query, status
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.core.database import get_db
 from app.api.dependencies import (
-    get_current_verified_user,
     PaginationParams,
+    get_current_verified_user,
     verify_resource_ownership,
 )
-from app.crud import expense as expense_crud
-from app.crud import category as category_crud
-from app.schemas.expense import (
-    ExpenseCreate,
-    ExpenseUpdate,
-    ExpenseWithCategory,
-    ExpenseList,
-    ExpenseSummary,
-    PaymentMethodEnum,
-)
-from app.schemas.user import Message
-from app.models.user import User
 
 # Import cache invalidation helper
 from app.api.endpoints.reports import invalidate_user_reports_cache
-
+from app.core.database import get_db
+from app.crud import category as category_crud
+from app.crud import expense as expense_crud
+from app.models.user import User
+from app.schemas.expense import (
+    ExpenseCreate,
+    ExpenseList,
+    ExpenseSummary,
+    ExpenseUpdate,
+    ExpenseWithCategory,
+    PaymentMethodEnum,
+)
+from app.schemas.user import Message
 
 router = APIRouter(prefix="/expenses", tags=["Expenses"])
 
@@ -36,6 +36,7 @@ router = APIRouter(prefix="/expenses", tags=["Expenses"])
 # ============================================
 # LIST EXPENSES
 # ============================================
+
 
 @router.get("", response_model=ExpenseList)
 async def list_expenses(
@@ -84,9 +85,7 @@ async def list_expenses(
             db=db, user_id=current_user.id, month=month, year=year
         )
         # Apply pagination
-        expenses = expenses[
-            pagination.skip:pagination.skip + pagination.limit
-        ]
+        expenses = expenses[pagination.skip : pagination.skip + pagination.limit]
     elif category_id:
         expenses = await expense_crud.get_by_category(
             db=db,
@@ -121,9 +120,7 @@ async def list_expenses(
     total_amount = sum(float(exp.amount) for exp in expenses)
 
     return ExpenseList(
-        expenses=[
-            ExpenseWithCategory.model_validate(exp) for exp in expenses
-        ],
+        expenses=[ExpenseWithCategory.model_validate(exp) for exp in expenses],
         total=total,
         page=pagination.page,
         page_size=pagination.page_size,
@@ -135,6 +132,7 @@ async def list_expenses(
 # ============================================
 # GET EXPENSE
 # ============================================
+
 
 @router.get("/{expense_id}", response_model=ExpenseWithCategory)
 async def get_expense(
@@ -164,6 +162,7 @@ async def get_expense(
 # ============================================
 # CREATE EXPENSE
 # ============================================
+
 
 @router.post(
     "",
@@ -218,6 +217,7 @@ async def create_expense(
 # UPDATE EXPENSE
 # ============================================
 
+
 @router.put("/{expense_id}", response_model=ExpenseWithCategory)
 async def update_expense(
     expense_id: int,
@@ -271,9 +271,7 @@ async def update_expense(
 
     # Update expense
     update_data = expense_data.model_dump(exclude_unset=True)
-    updated_expense = await expense_crud.update(
-        db=db, expense=expense, **update_data
-    )
+    updated_expense = await expense_crud.update(db=db, expense=expense, **update_data)
 
     # Invalidate reports cache for this user
     await invalidate_user_reports_cache(current_user.id)
@@ -289,6 +287,7 @@ async def update_expense(
 # ============================================
 # DELETE EXPENSE (SOFT DELETE)
 # ============================================
+
 
 @router.delete("/{expense_id}", response_model=Message)
 async def delete_expense(
@@ -340,6 +339,7 @@ async def delete_expense(
 # ============================================
 # RESTORE EXPENSE
 # ============================================
+
 
 @router.post("/{expense_id}/restore", response_model=ExpenseWithCategory)
 async def restore_expense(
@@ -399,6 +399,7 @@ async def restore_expense(
 # HARD DELETE EXPENSE
 # ============================================
 
+
 @router.delete(
     "/{expense_id}/permanent",
     status_code=status.HTTP_204_NO_CONTENT,
@@ -448,6 +449,7 @@ async def permanent_delete_expense(
 # ============================================
 # EXPENSE SUMMARY
 # ============================================
+
 
 @router.get("/summary/stats", response_model=ExpenseSummary)
 async def get_expense_summary(

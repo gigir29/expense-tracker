@@ -2,42 +2,39 @@
 Authentication endpoints for user registration, login, and token management
 """
 
-from fastapi import APIRouter, Depends, HTTPException, status, BackgroundTasks
+from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException, status
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.api.dependencies import get_current_user, get_current_verified_user
 from app.core.database import get_db
 from app.core.security import (
     create_access_token,
     create_refresh_token,
     verify_token,
 )
-from app.api.dependencies import get_current_user, get_current_verified_user
+from app.crud import email_verification_token as verification_token_crud
+from app.crud import password_reset_token as reset_token_crud
 from app.crud import user as user_crud
-from app.crud import (
-    password_reset_token as reset_token_crud,
-    email_verification_token as verification_token_crud,
-)
+from app.models.user import User
 from app.schemas.user import (
-    UserRegister,
-    UserLogin,
-    UserResponse,
-    Token,
-    RefreshToken,
+    EmailVerification,
     Message,
     MessageWithEmail,
-    PasswordResetRequest,
-    PasswordReset,
-    EmailVerification,
     PasswordChange,
+    PasswordReset,
+    PasswordResetRequest,
+    RefreshToken,
+    Token,
+    UserLogin,
+    UserRegister,
+    UserResponse,
 )
 from app.services.email import (
-    send_verification_email,
-    send_password_reset_email,
-    send_welcome_email,
     send_password_changed_email,
+    send_password_reset_email,
+    send_verification_email,
+    send_welcome_email,
 )
-from app.models.user import User
-
 
 router = APIRouter(prefix="/auth", tags=["Authentication"])
 
@@ -45,6 +42,7 @@ router = APIRouter(prefix="/auth", tags=["Authentication"])
 # ============================================
 # REGISTRATION
 # ============================================
+
 
 @router.post(
     "/register",
@@ -83,9 +81,7 @@ async def register(
     )
 
     # Create verification token
-    verification_token = await verification_token_crud.create(
-        db=db, user_id=user.id
-    )
+    verification_token = await verification_token_crud.create(db=db, user_id=user.id)
 
     # Send verification email in background
     background_tasks.add_task(
@@ -107,6 +103,7 @@ async def register(
 # ============================================
 # LOGIN
 # ============================================
+
 
 @router.post("/login", response_model=Token)
 async def login(
@@ -153,6 +150,7 @@ async def login(
 # TOKEN REFRESH
 # ============================================
 
+
 @router.post("/refresh", response_model=Token)
 async def refresh_access_token(
     refresh_data: RefreshToken,
@@ -198,6 +196,7 @@ async def refresh_access_token(
 # ============================================
 # EMAIL VERIFICATION
 # ============================================
+
 
 @router.post("/verify-email", response_model=Message)
 async def verify_email(
@@ -285,9 +284,7 @@ async def resend_verification(
         )
 
     # Check if there's a pending verification
-    has_pending = await verification_token_crud.has_pending_verification(
-        db, user.id
-    )
+    has_pending = await verification_token_crud.has_pending_verification(db, user.id)
 
     if has_pending:
         raise HTTPException(
@@ -296,9 +293,7 @@ async def resend_verification(
         )
 
     # Create new verification token
-    verification_token = await verification_token_crud.create(
-        db=db, user_id=user.id
-    )
+    verification_token = await verification_token_crud.create(db=db, user_id=user.id)
 
     # Send verification email in background
     background_tasks.add_task(
@@ -317,6 +312,7 @@ async def resend_verification(
 # ============================================
 # PASSWORD RESET
 # ============================================
+
 
 @router.post("/request-password-reset", response_model=Message)
 async def request_password_reset(
@@ -350,9 +346,7 @@ async def request_password_reset(
         reset_token=reset_token.token,
     )
 
-    return Message(
-        message="If the email exists, a password reset link has been sent."
-    )
+    return Message(message="If the email exists, a password reset link has been sent.")
 
 
 @router.post("/reset-password", response_model=Message)
@@ -370,9 +364,7 @@ async def reset_password(
     - Sends confirmation email
     """
     # Get and validate token
-    token = await reset_token_crud.get_valid_token(
-        db=db, token=reset_data.token
-    )
+    token = await reset_token_crud.get_valid_token(db=db, token=reset_data.token)
 
     if not token:
         raise HTTPException(
@@ -411,6 +403,7 @@ async def reset_password(
 # ============================================
 # CHANGE PASSWORD
 # ============================================
+
 
 @router.post("/change-password", response_model=Message)
 async def change_password(
@@ -456,6 +449,7 @@ async def change_password(
 # GET CURRENT USER
 # ============================================
 
+
 @router.get("/me", response_model=UserResponse)
 async def get_me(
     current_user: User = Depends(get_current_user),
@@ -472,6 +466,7 @@ async def get_me(
 # LOGOUT (optional - client-side token removal)
 # ============================================
 
+
 @router.post("/logout", response_model=Message)
 async def logout():
     """
@@ -482,6 +477,4 @@ async def logout():
 
     This endpoint exists for consistency and future token blacklisting.
     """
-    return Message(
-        message="Logged out successfully. Please remove tokens from client."
-    )
+    return Message(message="Logged out successfully. Please remove tokens from client.")

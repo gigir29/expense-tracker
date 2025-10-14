@@ -2,15 +2,16 @@
 CRUD operations for Expense model with soft delete support
 """
 
-from typing import Optional
-from datetime import datetime, date, timezone
+from datetime import date, datetime, timezone
 from decimal import Decimal
-from sqlalchemy import select, func, and_, extract
+from typing import Optional
+
+from sqlalchemy import and_, extract, func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import joinedload
 
-from app.models.expense import Expense, PaymentMethod
 from app.models.category import Category
+from app.models.expense import Expense, PaymentMethod
 
 
 async def get_by_id(
@@ -148,9 +149,7 @@ async def create(
     return expense
 
 
-async def update(
-    db: AsyncSession, expense: Expense, **kwargs
-) -> Expense:
+async def update(db: AsyncSession, expense: Expense, **kwargs) -> Expense:
     """
     Update expense fields
 
@@ -405,8 +404,10 @@ async def get_by_payment_method(
 
 
 async def get_total_by_category(
-    db: AsyncSession, user_id: int, date_from: Optional[date] = None,
-    date_to: Optional[date] = None
+    db: AsyncSession,
+    user_id: int,
+    date_from: Optional[date] = None,
+    date_to: Optional[date] = None,
 ) -> list[dict]:
     """
     Get total expenses grouped by category
@@ -429,9 +430,7 @@ async def get_total_by_category(
             func.count(Expense.id).label("count"),
         )
         .join(Category, Expense.category_id == Category.id)
-        .where(
-            and_(Expense.user_id == user_id, Expense.deleted_at.is_(None))
-        )
+        .where(and_(Expense.user_id == user_id, Expense.deleted_at.is_(None)))
         .group_by(Category.id, Category.name, Category.color)
         .order_by(func.sum(Expense.amount).desc())
     )
@@ -457,8 +456,10 @@ async def get_total_by_category(
 
 
 async def get_total_by_payment_method(
-    db: AsyncSession, user_id: int, date_from: Optional[date] = None,
-    date_to: Optional[date] = None
+    db: AsyncSession,
+    user_id: int,
+    date_from: Optional[date] = None,
+    date_to: Optional[date] = None,
 ) -> list[dict]:
     """
     Get total expenses grouped by payment method
@@ -478,9 +479,7 @@ async def get_total_by_payment_method(
             func.sum(Expense.amount).label("total"),
             func.count(Expense.id).label("count"),
         )
-        .where(
-            and_(Expense.user_id == user_id, Expense.deleted_at.is_(None))
-        )
+        .where(and_(Expense.user_id == user_id, Expense.deleted_at.is_(None)))
         .group_by(Expense.payment_method)
         .order_by(func.sum(Expense.amount).desc())
     )
@@ -504,8 +503,10 @@ async def get_total_by_payment_method(
 
 
 async def get_summary_stats(
-    db: AsyncSession, user_id: int, date_from: Optional[date] = None,
-    date_to: Optional[date] = None
+    db: AsyncSession,
+    user_id: int,
+    date_from: Optional[date] = None,
+    date_to: Optional[date] = None,
 ) -> dict:
     """
     Get summary statistics for expenses

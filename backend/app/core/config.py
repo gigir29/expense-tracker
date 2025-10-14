@@ -3,10 +3,11 @@ Configuration module using Pydantic Settings
 Loads configuration from environment variables
 """
 
-from typing import List, Optional
-from pydantic import field_validator, EmailStr
-from pydantic_settings import BaseSettings, SettingsConfigDict
 import secrets
+from typing import List, Optional
+
+from pydantic import EmailStr, field_validator
+from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
 class Settings(BaseSettings):
@@ -244,7 +245,9 @@ def print_settings():
     print(f"Environment: {settings.ENVIRONMENT}")
     print(f"Debug: {settings.DEBUG}")
     print(f"API Host: {settings.API_HOST}:{settings.API_PORT}")
-    print(f"Database: {settings.POSTGRES_HOST}:{settings.POSTGRES_PORT}/{settings.POSTGRES_DB}")
+    print(
+        f"Database: {settings.POSTGRES_HOST}:{settings.POSTGRES_PORT}/{settings.POSTGRES_DB}"
+    )
     print(f"Redis: {settings.REDIS_HOST}:{settings.REDIS_PORT}/{settings.REDIS_DB}")
     print(f"SMTP Configured: {settings.smtp_configured}")
     print(f"Frontend URL: {settings.FRONTEND_URL}")

@@ -3,17 +3,18 @@ Expense schemas for request/response validation
 """
 
 from datetime import date, datetime
-from typing import Optional
 from decimal import Decimal
-from pydantic import BaseModel, Field, field_validator
 from enum import Enum
+from typing import Optional
+
+from pydantic import BaseModel, Field, field_validator
 
 from app.schemas.category import CategoryResponse
-
 
 # ============================================
 # ENUMS
 # ============================================
+
 
 class PaymentMethodEnum(str, Enum):
     """Payment method enumeration"""
@@ -29,6 +30,7 @@ class PaymentMethodEnum(str, Enum):
 # BASE SCHEMAS
 # ============================================
 
+
 class ExpenseBase(BaseModel):
     """Base expense schema with common fields"""
 
@@ -42,6 +44,7 @@ class ExpenseBase(BaseModel):
 # ============================================
 # REQUEST SCHEMAS
 # ============================================
+
 
 class ExpenseCreate(ExpenseBase):
     """
@@ -155,6 +158,7 @@ class ExpenseUpdate(BaseModel):
 # RESPONSE SCHEMAS
 # ============================================
 
+
 class ExpenseResponse(ExpenseBase):
     """
     Schema for expense response
@@ -253,6 +257,7 @@ class ExpenseList(BaseModel):
 # FILTER SCHEMAS
 # ============================================
 
+
 class ExpenseFilter(BaseModel):
     """
     Schema for filtering expenses
@@ -281,12 +286,8 @@ class ExpenseFilter(BaseModel):
     page_size: int = Field(default=50, ge=1, le=100)
 
     # Sorting
-    sort_by: Optional[str] = Field(
-        default="date", pattern="^(date|amount|created_at)$"
-    )
-    sort_order: Optional[str] = Field(
-        default="desc", pattern="^(asc|desc)$"
-    )
+    sort_by: Optional[str] = Field(default="date", pattern="^(date|amount|created_at)$")
+    sort_order: Optional[str] = Field(default="desc", pattern="^(asc|desc)$")
 
     # Include deleted
     include_deleted: bool = False
@@ -303,16 +304,12 @@ class ExpenseFilter(BaseModel):
 
     @field_validator("max_amount")
     @classmethod
-    def validate_amount_range(
-        cls, v: Optional[Decimal], info
-    ) -> Optional[Decimal]:
+    def validate_amount_range(cls, v: Optional[Decimal], info) -> Optional[Decimal]:
         """Validate amount range"""
         if v is not None and "min_amount" in info.data:
             min_amount = info.data.get("min_amount")
             if min_amount and v < min_amount:
-                raise ValueError(
-                    "max_amount must be greater than min_amount"
-                )
+                raise ValueError("max_amount must be greater than min_amount")
         return v
 
     class Config:
@@ -335,6 +332,7 @@ class ExpenseFilter(BaseModel):
 # ============================================
 # STATISTICS SCHEMAS
 # ============================================
+
 
 class ExpenseSummary(BaseModel):
     """

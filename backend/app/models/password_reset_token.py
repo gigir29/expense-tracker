@@ -3,11 +3,12 @@ Password Reset Token model
 Handles password reset tokens for users
 """
 
+import secrets
 from datetime import datetime, timedelta
 from typing import Optional
-from sqlalchemy import String, Integer, ForeignKey, DateTime, Boolean, func
+
+from sqlalchemy import Boolean, DateTime, ForeignKey, Integer, String, func
 from sqlalchemy.orm import Mapped, mapped_column, relationship
-import secrets
 
 from app.core.database import Base
 
@@ -40,7 +41,9 @@ class PasswordResetToken(Base):
     )
 
     # Token Information
-    token: Mapped[str] = mapped_column(String(255), unique=True, nullable=False, index=True)
+    token: Mapped[str] = mapped_column(
+        String(255), unique=True, nullable=False, index=True
+    )
 
     # Expiration
     expires_at: Mapped[datetime] = mapped_column(
@@ -64,9 +67,7 @@ class PasswordResetToken(Base):
 
     def __repr__(self) -> str:
         """String representation of PasswordResetToken"""
-        return (
-            f"<PasswordResetToken(id={self.id}, user_id={self.user_id}, expires={self.expires_at})>"
-        )
+        return f"<PasswordResetToken(id={self.id}, user_id={self.user_id}, expires={self.expires_at})>"
 
     def __str__(self) -> str:
         """Human-readable string representation"""

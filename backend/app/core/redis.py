@@ -3,14 +3,14 @@ Redis client configuration and utilities
 Used for caching and rate limiting
 """
 
-import logging
-from typing import Optional, Any
 import json
+import logging
+from typing import Any, Optional
+
 from redis import asyncio as aioredis
 from redis.exceptions import RedisError
 
 from app.core.config import settings
-
 
 logger = logging.getLogger(__name__)
 

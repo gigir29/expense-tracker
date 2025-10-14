@@ -4,25 +4,25 @@ Report endpoints for expense analytics and statistics
 
 from datetime import date, datetime
 from typing import Optional
-from fastapi import APIRouter, Depends, HTTPException, status, Query
+
+from fastapi import APIRouter, Depends, HTTPException, Query, status
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.core.database import get_db
-from app.core.redis import redis_client, make_cache_key
 from app.api.dependencies import get_current_verified_user
+from app.core.database import get_db
+from app.core.redis import make_cache_key, redis_client
 from app.crud import expense as expense_crud
-from app.schemas.report import (
-    MonthlyReport,
-    DateRangeReport,
-    SpendingStats,
-)
+from app.models.user import User
 from app.schemas.expense import (
     ExpenseByCategory,
     ExpenseByPaymentMethod,
     ExpenseSummary,
 )
-from app.models.user import User
-
+from app.schemas.report import (
+    DateRangeReport,
+    MonthlyReport,
+    SpendingStats,
+)
 
 router = APIRouter(prefix="/reports", tags=["Reports"])
 
@@ -30,6 +30,7 @@ router = APIRouter(prefix="/reports", tags=["Reports"])
 # ============================================
 # MONTHLY REPORT
 # ============================================
+
 
 @router.get("/monthly", response_model=MonthlyReport)
 async def get_monthly_report(
@@ -48,7 +49,9 @@ async def get_monthly_report(
     - Cached for 30 minutes per user/month/year
     """
     # Try to get report from cache
-    cache_key = make_cache_key("report", "monthly", str(current_user.id), str(year), str(month))
+    cache_key = make_cache_key(
+        "report", "monthly", str(current_user.id), str(year), str(month)
+    )
     cached_report = await redis_client.get_json(cache_key)
 
     if cached_report is not None:
@@ -88,9 +91,7 @@ async def get_monthly_report(
             total_amount=item["total_amount"],
             expense_count=item["expense_count"],
             percentage=(
-                (item["total_amount"] / total_amount * 100)
-                if total_amount > 0
-                else 0
+                (item["total_amount"] / total_amount * 100) if total_amount > 0 else 0
             ),
         )
         for item in by_category_data
@@ -107,9 +108,7 @@ async def get_monthly_report(
             total_amount=item["total_amount"],
             expense_count=item["expense_count"],
             percentage=(
-                (item["total_amount"] / total_amount * 100)
-                if total_amount > 0
-                else 0
+                (item["total_amount"] / total_amount * 100) if total_amount > 0 else 0
             ),
         )
         for item in by_payment_data
@@ -124,14 +123,11 @@ async def get_monthly_report(
         daily_totals[day_key] += float(exp.amount)
 
     daily_breakdown = [
-        {"date": day, "amount": amount}
-        for day, amount in sorted(daily_totals.items())
+        {"date": day, "amount": amount} for day, amount in sorted(daily_totals.items())
     ]
 
     # Get top 10 most expensive items
-    sorted_expenses = sorted(
-        expenses, key=lambda x: x.amount, reverse=True
-    )[:10]
+    sorted_expenses = sorted(expenses, key=lambda x: x.amount, reverse=True)[:10]
     top_expenses = [
         {
             "id": exp.id,
@@ -171,6 +167,7 @@ async def get_monthly_report(
 # ============================================
 # DATE RANGE REPORT
 # ============================================
+
 
 @router.get("/date-range", response_model=DateRangeReport)
 async def get_date_range_report(
@@ -221,9 +218,7 @@ async def get_date_range_report(
             total_amount=item["total_amount"],
             expense_count=item["expense_count"],
             percentage=(
-                (item["total_amount"] / total_amount * 100)
-                if total_amount > 0
-                else 0
+                (item["total_amount"] / total_amount * 100) if total_amount > 0 else 0
             ),
         )
         for item in by_category_data
@@ -240,9 +235,7 @@ async def get_date_range_report(
             total_amount=item["total_amount"],
             expense_count=item["expense_count"],
             percentage=(
-                (item["total_amount"] / total_amount * 100)
-                if total_amount > 0
-                else 0
+                (item["total_amount"] / total_amount * 100) if total_amount > 0 else 0
             ),
         )
         for item in by_payment_data
@@ -257,8 +250,7 @@ async def get_date_range_report(
         daily_totals[day_key] += float(exp.amount)
 
     daily_breakdown = [
-        {"date": day, "amount": amount}
-        for day, amount in sorted(daily_totals.items())
+        {"date": day, "amount": amount} for day, amount in sorted(daily_totals.items())
     ]
 
     # Group expenses by week (if span > 7 days)
@@ -273,9 +265,7 @@ async def get_date_range_report(
             week_end = min(current_date + timedelta(days=6), date_to)
 
             week_expenses = [
-                exp
-                for exp in expenses
-                if week_start <= exp.date <= week_end
+                exp for exp in expenses if week_start <= exp.date <= week_end
             ]
             week_total = sum(float(exp.amount) for exp in week_expenses)
 
@@ -313,6 +303,7 @@ async def get_date_range_report(
 # SPENDING STATISTICS
 # ============================================
 
+
 @router.get("/statistics", response_model=SpendingStats)
 async def get_spending_statistics(
     current_user: User = Depends(get_current_verified_user),
@@ -346,9 +337,7 @@ async def get_spending_statistics(
             months_diff = max(days_diff / 30, 1)
 
             avg_per_day = (
-                all_time_stats["total_amount"] / days_diff
-                if days_diff > 0
-                else 0
+                all_time_stats["total_amount"] / days_diff if days_diff > 0 else 0
             )
             avg_per_month = all_time_stats["total_amount"] / months_diff
         else:
@@ -373,9 +362,7 @@ async def get_spending_statistics(
     )
 
     most_used_category = (
-        max(category_data, key=lambda x: x["expense_count"])
-        if category_data
-        else None
+        max(category_data, key=lambda x: x["expense_count"]) if category_data else None
     )
     most_used_category_dict = (
         {
@@ -392,9 +379,7 @@ async def get_spending_statistics(
     )
 
     preferred_payment_method = (
-        max(payment_data, key=lambda x: x["expense_count"])[
-            "payment_method"
-        ]
+        max(payment_data, key=lambda x: x["expense_count"])["payment_method"]
         if payment_data
         else "N/A"
     )
@@ -431,9 +416,7 @@ async def get_spending_statistics(
     last_spending = last_month_stats["total_amount"]
 
     if last_spending > 0:
-        mom_change = (
-            (current_spending - last_spending) / last_spending * 100
-        )
+        mom_change = (current_spending - last_spending) / last_spending * 100
     else:
         mom_change = 0.0
 
@@ -455,6 +438,7 @@ async def get_spending_statistics(
 # ============================================
 # BY CATEGORY
 # ============================================
+
 
 @router.get("/by-category", response_model=list[ExpenseByCategory])
 async def get_expenses_by_category(
@@ -485,9 +469,7 @@ async def get_expenses_by_category(
             total_amount=item["total_amount"],
             expense_count=item["expense_count"],
             percentage=(
-                (item["total_amount"] / total_amount * 100)
-                if total_amount > 0
-                else 0
+                (item["total_amount"] / total_amount * 100) if total_amount > 0 else 0
             ),
         )
         for item in category_data
@@ -497,6 +479,7 @@ async def get_expenses_by_category(
 # ============================================
 # BY PAYMENT METHOD
 # ============================================
+
 
 @router.get("/by-payment-method", response_model=list[ExpenseByPaymentMethod])
 async def get_expenses_by_payment_method(
@@ -525,9 +508,7 @@ async def get_expenses_by_payment_method(
             total_amount=item["total_amount"],
             expense_count=item["expense_count"],
             percentage=(
-                (item["total_amount"] / total_amount * 100)
-                if total_amount > 0
-                else 0
+                (item["total_amount"] / total_amount * 100) if total_amount > 0 else 0
             ),
         )
         for item in payment_data

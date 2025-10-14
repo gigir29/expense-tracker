@@ -2,11 +2,11 @@
 Category schemas for request/response validation
 """
 
+import re
 from datetime import datetime
 from typing import Optional
-from pydantic import BaseModel, Field, field_validator
-import re
 
+from pydantic import BaseModel, Field, field_validator
 
 # ============================================
 # BASE SCHEMAS
@@ -169,7 +169,7 @@ class CategoryResponse(CategoryBase):
                     "updated_at": "2025-10-09T14:30:00Z",
                 },
             ]
-        }
+        },
     }
 
     @property

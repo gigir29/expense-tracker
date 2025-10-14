@@ -4,13 +4,13 @@ Rate limiting middleware using Redis
 
 import logging
 from typing import Callable
-from fastapi import Request, Response, HTTPException, status
+
+from fastapi import HTTPException, Request, Response, status
 from starlette.middleware.base import BaseHTTPMiddleware
 
 from app.core.config import settings
 from app.core.redis import redis_client
 from app.core.security import get_rate_limit_key
-
 
 logger = logging.getLogger(__name__)
 
@@ -195,7 +195,8 @@ async def check_endpoint_rate_limit(
         if current_count and current_count > limit:
             raise HTTPException(
                 status_code=status.HTTP_429_TOO_MANY_REQUESTS,
-                detail=f"Rate limit exceeded for {endpoint}. " f"Try again in {period} seconds.",
+                detail=f"Rate limit exceeded for {endpoint}. "
+                f"Try again in {period} seconds.",
                 headers={
                     "X-RateLimit-Limit": str(limit),
                     "X-RateLimit-Remaining": "0",

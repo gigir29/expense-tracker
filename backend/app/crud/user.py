@@ -3,11 +3,12 @@ CRUD operations for User model
 """
 
 from typing import Optional
+
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.models.user import User
 from app.core.security import hash_password, verify_password
+from app.models.user import User
 
 
 async def get_by_id(db: AsyncSession, user_id: int) -> Optional[User]:
@@ -36,9 +37,7 @@ async def get_by_email(db: AsyncSession, email: str) -> Optional[User]:
     Returns:
         User if found, None otherwise
     """
-    result = await db.execute(
-        select(User).where(User.email == email.lower())
-    )
+    result = await db.execute(select(User).where(User.email == email.lower()))
     return result.scalar_one_or_none()
 
 
@@ -78,9 +77,7 @@ async def create(
     return user
 
 
-async def update(
-    db: AsyncSession, user: User, **kwargs
-) -> User:
+async def update(db: AsyncSession, user: User, **kwargs) -> User:
     """
     Update user fields
 
@@ -102,9 +99,7 @@ async def update(
     return user
 
 
-async def update_password(
-    db: AsyncSession, user: User, new_password: str
-) -> User:
+async def update_password(db: AsyncSession, user: User, new_password: str) -> User:
     """
     Update user password
 
@@ -123,9 +118,7 @@ async def update_password(
     return user
 
 
-async def authenticate(
-    db: AsyncSession, email: str, password: str
-) -> Optional[User]:
+async def authenticate(db: AsyncSession, email: str, password: str) -> Optional[User]:
     """
     Authenticate user with email and password
 
