@@ -1,9 +1,8 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
-import { Button, Card, Input } from '../components';
+import { useNotification } from '../context/NotificationContext';
 import authService from '../services/auth';
-import { format } from 'date-fns';
 
 type TabType = 'personal' | 'settings' | 'security' | 'account';
 
@@ -35,9 +34,9 @@ const TIMEZONES = [
 
 export default function Profile() {
   const { user, refreshUser } = useAuth();
+  const { success, error: notifyError } = useNotification();
   const [activeTab, setActiveTab] = useState<TabType>('personal');
   const [isLoading, setIsLoading] = useState(false);
-  const [message, setMessage] = useState<{ type: 'success' | 'error'; text: string } | null>(null);
 
   // Personal Info State
   const [personalData, setPersonalData] = useState({
@@ -63,7 +62,6 @@ export default function Profile() {
   const handlePersonalSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setIsLoading(true);
-    setMessage(null);
     setErrors({});
 
     try {
@@ -71,9 +69,9 @@ export default function Profile() {
       // await userService.updateProfile(personalData);
       await new Promise(resolve => setTimeout(resolve, 1000)); // Mock delay
       await refreshUser();
-      setMessage({ type: 'success', text: 'Personal information updated successfully!' });
-    } catch (error) {
-      setMessage({ type: 'error', text: 'Failed to update personal information.' });
+      success('Personal information updated successfully!');
+    } catch (err: any) {
+      notifyError(err.message || 'Failed to update personal information');
     } finally {
       setIsLoading(false);
     }
@@ -82,7 +80,6 @@ export default function Profile() {
   const handleSettingsSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setIsLoading(true);
-    setMessage(null);
     setErrors({});
 
     try {
@@ -90,9 +87,9 @@ export default function Profile() {
       // await userService.updateSettings(settingsData);
       await new Promise(resolve => setTimeout(resolve, 1000)); // Mock delay
       await refreshUser();
-      setMessage({ type: 'success', text: 'Settings updated successfully!' });
-    } catch (error) {
-      setMessage({ type: 'error', text: 'Failed to update settings.' });
+      success('Settings updated successfully!');
+    } catch (err: any) {
+      notifyError(err.message || 'Failed to update settings');
     } finally {
       setIsLoading(false);
     }
@@ -101,7 +98,6 @@ export default function Profile() {
   const handleSecuritySubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setIsLoading(true);
-    setMessage(null);
     setErrors({});
 
     // Validation
@@ -129,10 +125,10 @@ export default function Profile() {
         old_password: securityData.old_password,
         new_password: securityData.new_password,
       });
-      setMessage({ type: 'success', text: 'Password changed successfully!' });
+      success('Password changed successfully!');
       setSecurityData({ old_password: '', new_password: '', confirm_password: '' });
-    } catch (error) {
-      setMessage({ type: 'error', text: 'Failed to change password. Please check your current password.' });
+    } catch (err: any) {
+      notifyError(err.message || 'Failed to change password. Please check your current password.');
     } finally {
       setIsLoading(false);
     }
@@ -145,143 +141,144 @@ export default function Profile() {
     { id: 'account' as TabType, name: 'Account', icon: '📊' },
   ];
 
+  const formatDate = (dateString: string) => {
+    return new Date(dateString).toLocaleDateString('en-US', {
+      year: 'numeric',
+      month: 'long',
+      day: 'numeric',
+    });
+  };
+
   return (
-    <div className="min-h-screen bg-gray-50">
+    <div className="profile-container">
       {/* Header */}
-      <header className="bg-white shadow-sm">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
-          <div className="flex items-center justify-between">
-            <div>
-              <h1 className="text-2xl font-bold text-gray-900">Profile</h1>
-              <p className="text-sm text-gray-500 mt-1">
-                Manage your account settings and preferences
-              </p>
-            </div>
-            <Link to="/dashboard">
-              <Button variant="secondary">
-                <svg
-                  className="h-5 w-5 mr-2"
-                  fill="none"
-                  stroke="currentColor"
-                  viewBox="0 0 24 24"
-                >
-                  <path
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    strokeWidth={2}
-                    d="M10 19l-7-7m0 0l7-7m-7 7h18"
-                  />
-                </svg>
-                Back to Dashboard
-              </Button>
-            </Link>
+      <div className="profile-header">
+        <div className="profile-header-content">
+          <div>
+            <h1>Profile</h1>
+            <p>Manage your account settings and preferences</p>
           </div>
+          <Link to="/dashboard" className="btn-secondary">
+            ← Back to Dashboard
+          </Link>
         </div>
-      </header>
+      </div>
 
       {/* Main Content */}
-      <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-        <div className="flex flex-col lg:flex-row gap-6">
+      <div className="profile-main">
+        <div className="profile-layout">
           {/* Sidebar / Tabs */}
-          <div className="lg:w-64 flex-shrink-0">
-            <Card className="sticky top-6">
-              <nav className="space-y-1">
+          <div className="profile-sidebar">
+            <div className="profile-tabs">
+              <nav className="tabs-nav">
                 {tabs.map((tab) => (
                   <button
                     key={tab.id}
                     onClick={() => {
                       setActiveTab(tab.id);
-                      setMessage(null);
                       setErrors({});
                     }}
-                    className={`w-full flex items-center px-4 py-3 text-sm font-medium rounded-lg transition-colors ${
-                      activeTab === tab.id
-                        ? 'bg-primary-50 text-primary-700'
-                        : 'text-gray-700 hover:bg-gray-50'
-                    }`}
+                    className={`tab-button ${activeTab === tab.id ? 'active' : ''}`}
                   >
-                    <span className="text-xl mr-3">{tab.icon}</span>
-                    {tab.name}
+                    <span className="tab-icon">{tab.icon}</span>
+                    <span className="tab-name">{tab.name}</span>
                   </button>
                 ))}
               </nav>
-            </Card>
+            </div>
           </div>
 
           {/* Content Area */}
-          <div className="flex-1">
-            {/* Message Alert */}
-            {message && (
-              <div
-                className={`mb-6 px-4 py-3 rounded-lg ${
-                  message.type === 'success'
-                    ? 'bg-green-50 border border-green-200 text-green-700'
-                    : 'bg-red-50 border border-red-200 text-red-700'
-                }`}
-              >
-                {message.text}
-              </div>
-            )}
-
+          <div className="profile-content">
             {/* Personal Info Tab */}
             {activeTab === 'personal' && (
-              <Card title="Personal Information">
-                <form onSubmit={handlePersonalSubmit} className="space-y-6">
-                  <Input
-                    label="Full Name"
-                    type="text"
-                    value={personalData.full_name}
-                    onChange={(e) =>
-                      setPersonalData({ ...personalData, full_name: e.target.value })
-                    }
-                    placeholder="John Doe"
-                    disabled={isLoading}
-                  />
+              <div className="profile-card">
+                <div className="card-header">
+                  <h2>Personal Information</h2>
+                </div>
+                <form onSubmit={handlePersonalSubmit} className="profile-form">
+                  <div className="form-group">
+                    <label htmlFor="full-name" className="form-label">
+                      Full Name <span className="required">*</span>
+                    </label>
+                    <input
+                      id="full-name"
+                      type="text"
+                      required
+                      className="input-field"
+                      placeholder="John Doe"
+                      value={personalData.full_name}
+                      onChange={(e) =>
+                        setPersonalData({ ...personalData, full_name: e.target.value })
+                      }
+                      disabled={isLoading}
+                    />
+                  </div>
 
-                  <Input
-                    label="Email"
-                    type="email"
-                    value={user?.email || ''}
-                    disabled
-                    helperText="Email cannot be changed"
-                  />
+                  <div className="form-group">
+                    <label htmlFor="email" className="form-label">
+                      Email
+                    </label>
+                    <input
+                      id="email"
+                      type="email"
+                      className="input-field"
+                      value={user?.email || ''}
+                      disabled
+                    />
+                    <p className="form-helper">Email cannot be changed</p>
+                  </div>
 
-                  <Input
-                    label="Phone"
-                    type="tel"
-                    value={personalData.phone}
-                    onChange={(e) =>
-                      setPersonalData({ ...personalData, phone: e.target.value })
-                    }
-                    placeholder="+1 (555) 123-4567"
-                    disabled={isLoading}
-                  />
+                  <div className="form-group">
+                    <label htmlFor="phone" className="form-label">
+                      Phone
+                    </label>
+                    <input
+                      id="phone"
+                      type="tel"
+                      className="input-field"
+                      placeholder="+1 (555) 123-4567"
+                      value={personalData.phone}
+                      onChange={(e) =>
+                        setPersonalData({ ...personalData, phone: e.target.value })
+                      }
+                      disabled={isLoading}
+                    />
+                  </div>
 
-                  <div className="flex justify-end">
-                    <Button type="submit" variant="primary" isLoading={isLoading}>
-                      Save Changes
-                    </Button>
+                  <div className="form-actions">
+                    <button
+                      type="submit"
+                      className="btn-primary"
+                      disabled={isLoading}
+                    >
+                      {isLoading ? 'Saving...' : 'Save Changes'}
+                    </button>
                   </div>
                 </form>
-              </Card>
+              </div>
             )}
 
             {/* Settings Tab */}
             {activeTab === 'settings' && (
-              <Card title="Preferences">
-                <form onSubmit={handleSettingsSubmit} className="space-y-6">
-                  <div>
-                    <label htmlFor="currency" className="block text-sm font-medium text-gray-700 mb-1">
-                      Currency
+              <div className="profile-card">
+                <div className="card-header">
+                  <h2>Preferences</h2>
+                </div>
+                <form onSubmit={handleSettingsSubmit} className="profile-form">
+                  <div className="form-group">
+                    <label htmlFor="currency" className="form-label">
+                      Currency <span className="required">*</span>
                     </label>
                     <select
                       id="currency"
+                      required
+                      className="input-field"
                       value={settingsData.currency}
                       onChange={(e) =>
                         setSettingsData({ ...settingsData, currency: e.target.value })
                       }
                       disabled={isLoading}
-                      className="block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-primary-500 focus:border-primary-500 sm:text-sm"
                     >
                       {CURRENCIES.map((curr) => (
                         <option key={curr.code} value={curr.code}>
@@ -291,18 +288,19 @@ export default function Profile() {
                     </select>
                   </div>
 
-                  <div>
-                    <label htmlFor="timezone" className="block text-sm font-medium text-gray-700 mb-1">
-                      Timezone
+                  <div className="form-group">
+                    <label htmlFor="timezone" className="form-label">
+                      Timezone <span className="required">*</span>
                     </label>
                     <select
                       id="timezone"
+                      required
+                      className="input-field"
                       value={settingsData.timezone}
                       onChange={(e) =>
                         setSettingsData({ ...settingsData, timezone: e.target.value })
                       }
                       disabled={isLoading}
-                      className="block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-primary-500 focus:border-primary-500 sm:text-sm"
                     >
                       {TIMEZONES.map((tz) => (
                         <option key={tz} value={tz}>
@@ -312,144 +310,177 @@ export default function Profile() {
                     </select>
                   </div>
 
-                  <div className="flex justify-end">
-                    <Button type="submit" variant="primary" isLoading={isLoading}>
-                      Save Settings
-                    </Button>
+                  <div className="form-actions">
+                    <button
+                      type="submit"
+                      className="btn-primary"
+                      disabled={isLoading}
+                    >
+                      {isLoading ? 'Saving...' : 'Save Settings'}
+                    </button>
                   </div>
                 </form>
-              </Card>
+              </div>
             )}
 
             {/* Security Tab */}
             {activeTab === 'security' && (
-              <Card title="Change Password">
-                <form onSubmit={handleSecuritySubmit} className="space-y-6">
-                  <Input
-                    label="Current Password"
-                    type="password"
-                    value={securityData.old_password}
-                    onChange={(e) =>
-                      setSecurityData({ ...securityData, old_password: e.target.value })
-                    }
-                    error={errors.old_password}
-                    placeholder="••••••••"
-                    disabled={isLoading}
-                  />
+              <div className="profile-card">
+                <div className="card-header">
+                  <h2>Change Password</h2>
+                </div>
+                <form onSubmit={handleSecuritySubmit} className="profile-form">
+                  <div className="form-group">
+                    <label htmlFor="current-password" className="form-label">
+                      Current Password <span className="required">*</span>
+                    </label>
+                    <input
+                      id="current-password"
+                      type="password"
+                      required
+                      className={`input-field ${errors.old_password ? 'error' : ''}`}
+                      placeholder="••••••••"
+                      value={securityData.old_password}
+                      onChange={(e) =>
+                        setSecurityData({ ...securityData, old_password: e.target.value })
+                      }
+                      disabled={isLoading}
+                    />
+                    {errors.old_password && (
+                      <p className="form-error">{errors.old_password}</p>
+                    )}
+                  </div>
 
-                  <Input
-                    label="New Password"
-                    type="password"
-                    value={securityData.new_password}
-                    onChange={(e) =>
-                      setSecurityData({ ...securityData, new_password: e.target.value })
-                    }
-                    error={errors.new_password}
-                    placeholder="••••••••"
-                    helperText="At least 8 characters"
-                    disabled={isLoading}
-                  />
+                  <div className="form-group">
+                    <label htmlFor="new-password" className="form-label">
+                      New Password <span className="required">*</span>
+                    </label>
+                    <input
+                      id="new-password"
+                      type="password"
+                      required
+                      className={`input-field ${errors.new_password ? 'error' : ''}`}
+                      placeholder="••••••••"
+                      value={securityData.new_password}
+                      onChange={(e) =>
+                        setSecurityData({ ...securityData, new_password: e.target.value })
+                      }
+                      disabled={isLoading}
+                    />
+                    <p className="form-helper">At least 8 characters</p>
+                    {errors.new_password && (
+                      <p className="form-error">{errors.new_password}</p>
+                    )}
+                  </div>
 
-                  <Input
-                    label="Confirm New Password"
-                    type="password"
-                    value={securityData.confirm_password}
-                    onChange={(e) =>
-                      setSecurityData({ ...securityData, confirm_password: e.target.value })
-                    }
-                    error={errors.confirm_password}
-                    placeholder="••••••••"
-                    disabled={isLoading}
-                  />
+                  <div className="form-group">
+                    <label htmlFor="confirm-password" className="form-label">
+                      Confirm New Password <span className="required">*</span>
+                    </label>
+                    <input
+                      id="confirm-password"
+                      type="password"
+                      required
+                      className={`input-field ${errors.confirm_password ? 'error' : ''}`}
+                      placeholder="••••••••"
+                      value={securityData.confirm_password}
+                      onChange={(e) =>
+                        setSecurityData({ ...securityData, confirm_password: e.target.value })
+                      }
+                      disabled={isLoading}
+                    />
+                    {errors.confirm_password && (
+                      <p className="form-error">{errors.confirm_password}</p>
+                    )}
+                  </div>
 
-                  <div className="flex justify-end">
-                    <Button type="submit" variant="primary" isLoading={isLoading}>
-                      Change Password
-                    </Button>
+                  <div className="form-actions">
+                    <button
+                      type="submit"
+                      className="btn-primary"
+                      disabled={isLoading}
+                    >
+                      {isLoading ? 'Changing...' : 'Change Password'}
+                    </button>
                   </div>
                 </form>
-              </Card>
+              </div>
             )}
 
             {/* Account Tab */}
             {activeTab === 'account' && (
-              <div className="space-y-6">
-                <Card title="Account Information">
-                  <dl className="grid grid-cols-1 gap-4">
-                    <div>
-                      <dt className="text-sm font-medium text-gray-500">Account ID</dt>
-                      <dd className="mt-1 text-sm text-gray-900">{user?.id}</dd>
+              <div className="profile-account">
+                <div className="profile-card">
+                  <div className="card-header">
+                    <h2>Account Information</h2>
+                  </div>
+                  <div className="account-info">
+                    <div className="info-item">
+                      <dt className="info-label">Account ID</dt>
+                      <dd className="info-value">{user?.id}</dd>
                     </div>
-                    <div>
-                      <dt className="text-sm font-medium text-gray-500">Email</dt>
-                      <dd className="mt-1 text-sm text-gray-900">{user?.email}</dd>
+                    <div className="info-item">
+                      <dt className="info-label">Email</dt>
+                      <dd className="info-value">{user?.email}</dd>
                     </div>
-                    <div>
-                      <dt className="text-sm font-medium text-gray-500">Email Status</dt>
-                      <dd className="mt-1">
+                    <div className="info-item">
+                      <dt className="info-label">Email Status</dt>
+                      <dd className="info-value">
                         {user?.is_verified ? (
-                          <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-green-100 text-green-800">
-                            ✓ Verified
-                          </span>
+                          <span className="status-badge verified">✓ Verified</span>
                         ) : (
-                          <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-yellow-100 text-yellow-800">
-                            ⚠ Not Verified
-                          </span>
+                          <span className="status-badge unverified">⚠ Not Verified</span>
                         )}
                       </dd>
                     </div>
-                    <div>
-                      <dt className="text-sm font-medium text-gray-500">Account Status</dt>
-                      <dd className="mt-1">
+                    <div className="info-item">
+                      <dt className="info-label">Account Status</dt>
+                      <dd className="info-value">
                         {user?.is_active ? (
-                          <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-green-100 text-green-800">
-                            Active
-                          </span>
+                          <span className="status-badge active">Active</span>
                         ) : (
-                          <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-red-100 text-red-800">
-                            Inactive
-                          </span>
+                          <span className="status-badge inactive">Inactive</span>
                         )}
                       </dd>
                     </div>
-                    <div>
-                      <dt className="text-sm font-medium text-gray-500">Member Since</dt>
-                      <dd className="mt-1 text-sm text-gray-900">
-                        {user?.created_at && format(new Date(user.created_at), 'MMMM dd, yyyy')}
+                    <div className="info-item">
+                      <dt className="info-label">Member Since</dt>
+                      <dd className="info-value">
+                        {user?.created_at && formatDate(user.created_at)}
                       </dd>
                     </div>
-                    <div>
-                      <dt className="text-sm font-medium text-gray-500">Last Updated</dt>
-                      <dd className="mt-1 text-sm text-gray-900">
-                        {user?.updated_at && format(new Date(user.updated_at), 'MMMM dd, yyyy')}
+                    <div className="info-item">
+                      <dt className="info-label">Last Updated</dt>
+                      <dd className="info-value">
+                        {user?.updated_at && formatDate(user.updated_at)}
                       </dd>
                     </div>
-                  </dl>
-                </Card>
+                  </div>
+                </div>
 
                 {/* Danger Zone */}
-                <Card title="Danger Zone">
-                  <div className="bg-red-50 border border-red-200 rounded-lg p-4">
-                    <h4 className="text-sm font-medium text-red-800 mb-2">
-                      Delete Account
-                    </h4>
-                    <p className="text-sm text-red-700 mb-4">
+                <div className="profile-card danger-zone">
+                  <div className="card-header">
+                    <h2>Danger Zone</h2>
+                  </div>
+                  <div className="danger-content">
+                    <h4>Delete Account</h4>
+                    <p>
                       Once you delete your account, there is no going back. All your data will be permanently deleted.
                     </p>
-                    <Button
-                      variant="primary"
-                      className="bg-red-600 hover:bg-red-700"
+                    <button
+                      className="btn-danger"
                       onClick={() => alert('Account deletion would be implemented here')}
                     >
                       Delete My Account
-                    </Button>
+                    </button>
                   </div>
-                </Card>
+                </div>
               </div>
             )}
           </div>
         </div>
-      </main>
+      </div>
     </div>
   );
 }

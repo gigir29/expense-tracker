@@ -1858,3 +1858,271 @@ code {
     height: 3rem;
   }
 }
+
+/* Profile Page Styles */
+.profile-container {
+  min-height: calc(100vh - 4rem);
+  background-color: #f8fafc;
+}
+
+.profile-header {
+  background-color: white;
+  box-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.1);
+  padding: 1.5rem 0;
+}
+
+.profile-header-content {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 0 1rem;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.profile-header h1 {
+  font-size: 1.875rem;
+  font-weight: 700;
+  color: #111827;
+  margin: 0;
+}
+
+.profile-header p {
+  color: #6b7280;
+  margin: 0.25rem 0 0 0;
+  font-size: 0.875rem;
+}
+
+.profile-main {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 2rem 1rem;
+}
+
+.profile-layout {
+  display: flex;
+  gap: 2rem;
+}
+
+/* Profile Sidebar */
+.profile-sidebar {
+  width: 16rem;
+  flex-shrink: 0;
+}
+
+.profile-tabs {
+  background-color: white;
+  border-radius: 0.5rem;
+  box-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.1);
+  padding: 1rem;
+  position: sticky;
+  top: 2rem;
+}
+
+.tabs-nav {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+.tab-button {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  padding: 0.75rem 1rem;
+  font-size: 0.875rem;
+  font-weight: 500;
+  border-radius: 0.5rem;
+  border: none;
+  background: none;
+  cursor: pointer;
+  transition: all 0.2s;
+  text-align: left;
+}
+
+.tab-button:hover {
+  background-color: #f3f4f6;
+  color: #111827;
+}
+
+.tab-button.active {
+  background-color: #dbeafe;
+  color: #1d4ed8;
+}
+
+.tab-icon {
+  font-size: 1.25rem;
+  margin-right: 0.75rem;
+}
+
+.tab-name {
+  font-weight: 500;
+}
+
+/* Profile Content */
+.profile-content {
+  flex: 1;
+}
+
+.profile-card {
+  background-color: white;
+  border-radius: 0.5rem;
+  box-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.1);
+  margin-bottom: 2rem;
+}
+
+.card-header {
+  padding: 1.5rem 1.5rem 0 1.5rem;
+  border-bottom: 1px solid #e5e7eb;
+  margin-bottom: 1.5rem;
+}
+
+.card-header h2 {
+  font-size: 1.25rem;
+  font-weight: 600;
+  color: #111827;
+  margin: 0 0 1rem 0;
+}
+
+/* Profile Form */
+.profile-form {
+  padding: 0 1.5rem 1.5rem 1.5rem;
+}
+
+.form-helper {
+  font-size: 0.875rem;
+  color: #6b7280;
+  margin-top: 0.25rem;
+}
+
+/* Account Information */
+.profile-account {
+  display: flex;
+  flex-direction: column;
+  gap: 2rem;
+}
+
+.account-info {
+  padding: 0 1.5rem 1.5rem 1.5rem;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+  gap: 1.5rem;
+}
+
+.info-item {
+  display: flex;
+  flex-direction: column;
+}
+
+.info-label {
+  font-size: 0.875rem;
+  font-weight: 500;
+  color: #6b7280;
+  margin-bottom: 0.25rem;
+}
+
+.info-value {
+  font-size: 0.875rem;
+  color: #111827;
+  font-weight: 500;
+}
+
+.status-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.25rem 0.75rem;
+  border-radius: 9999px;
+  font-size: 0.75rem;
+  font-weight: 500;
+}
+
+.status-badge.verified {
+  background-color: #dcfce7;
+  color: #166534;
+}
+
+.status-badge.unverified {
+  background-color: #fef3c7;
+  color: #92400e;
+}
+
+.status-badge.active {
+  background-color: #dcfce7;
+  color: #166534;
+}
+
+.status-badge.inactive {
+  background-color: #fee2e2;
+  color: #991b1b;
+}
+
+/* Danger Zone */
+.danger-zone {
+  border: 1px solid #fecaca;
+}
+
+.danger-content {
+  padding: 0 1.5rem 1.5rem 1.5rem;
+}
+
+.danger-content h4 {
+  font-size: 1rem;
+  font-weight: 600;
+  color: #991b1b;
+  margin: 0 0 0.5rem 0;
+}
+
+.danger-content p {
+  font-size: 0.875rem;
+  color: #7f1d1d;
+  margin: 0 0 1rem 0;
+  line-height: 1.5;
+}
+
+/* Responsive Design for Profile */
+@media (max-width: 768px) {
+  .profile-header-content {
+    flex-direction: column;
+    gap: 1rem;
+    text-align: center;
+  }
+  
+  .profile-layout {
+    flex-direction: column;
+  }
+  
+  .profile-sidebar {
+    width: 100%;
+  }
+  
+  .profile-tabs {
+    position: static;
+  }
+  
+  .tabs-nav {
+    flex-direction: row;
+    overflow-x: auto;
+    gap: 0.5rem;
+  }
+  
+  .tab-button {
+    flex-shrink: 0;
+    white-space: nowrap;
+  }
+  
+  .account-info {
+    grid-template-columns: 1fr;
+  }
+  
+  .profile-form {
+    padding: 0 1rem 1rem 1rem;
+  }
+  
+  .card-header {
+    padding: 1rem 1rem 0 1rem;
+  }
+  
+  .danger-content {
+    padding: 0 1rem 1rem 1rem;
+  }
+}
