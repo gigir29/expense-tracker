@@ -153,7 +153,7 @@ class ExpenseService {
     year?: number;
   }): Promise<ExpenseSummary> {
     try {
-      const response = await api.get('/expenses/summary', { params });
+      const response = await api.get('/expenses/summary/stats', { params });
       return response.data;
     } catch (error) {
       throw new Error(handleApiError(error));
