@@ -1,25 +1,34 @@
 import { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
-import {
-  CategoryList,
-  CategoryForm,
-  Modal,
-  Button,
-  Card,
-} from '../components';
+import { useNotification } from '../context/NotificationContext';
 import categoryService from '../services/categories';
 
+interface Category {
+  id: number;
+  name: string;
+  color: string;
+  is_system: boolean;
+  created_at?: string;
+  updated_at?: string;
+}
+
 export default function Categories() {
-  const [categories, setCategories] = useState<any[]>([]);
+  const { success, error: notifyError } = useNotification();
+  const [categories, setCategories] = useState<Category[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
-  // Modals
-  const [isAddModalOpen, setIsAddModalOpen] = useState(false);
-  const [isEditModalOpen, setIsEditModalOpen] = useState(false);
-  const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
-  const [selectedCategory, setSelectedCategory] = useState<any | null>(null);
+  // Form states
+  const [isAddFormOpen, setIsAddFormOpen] = useState(false);
+  const [isEditFormOpen, setIsEditFormOpen] = useState(false);
+  const [selectedCategory, setSelectedCategory] = useState<Category | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
+
+  // Form data
+  const [formData, setFormData] = useState({
+    name: '',
+    color: '#3b82f6',
+  });
 
   useEffect(() => {
     loadCategories();
@@ -30,7 +39,7 @@ export default function Categories() {
     setError(null);
 
     try {
-      const response = await categoryService.getCategories();
+      const response = await categoryService.list();
       setCategories(response.categories || response);
     } catch (err) {
       console.error('Failed to load categories:', err);
@@ -40,286 +49,345 @@ export default function Categories() {
     }
   };
 
-  const handleAddCategory = async (data: any) => {
+  const handleAddCategory = async (e: React.FormEvent) => {
+    e.preventDefault();
     setIsSubmitting(true);
+
     try {
-      await categoryService.createCategory(data);
-      setIsAddModalOpen(false);
+      await categoryService.create({
+        name: formData.name,
+        color: formData.color,
+      });
+      
+      success('Category created successfully!');
+      setIsAddFormOpen(false);
+      setFormData({ name: '', color: '#3b82f6' });
       loadCategories();
-    } catch (error) {
-      console.error('Failed to create category:', error);
-      throw error;
+    } catch (err: any) {
+      console.error('Failed to create category:', err);
+      notifyError(err.message || 'Failed to create category');
     } finally {
       setIsSubmitting(false);
     }
   };
 
-  const handleEditCategory = async (data: any) => {
+  const handleEditCategory = async (e: React.FormEvent) => {
+    e.preventDefault();
     if (!selectedCategory) return;
 
     setIsSubmitting(true);
     try {
-      await categoryService.updateCategory(selectedCategory.id, data);
-      setIsEditModalOpen(false);
+      await categoryService.update(selectedCategory.id, {
+        name: formData.name,
+        color: formData.color,
+      });
+      
+      success('Category updated successfully!');
+      setIsEditFormOpen(false);
       setSelectedCategory(null);
+      setFormData({ name: '', color: '#3b82f6' });
       loadCategories();
-    } catch (error) {
-      console.error('Failed to update category:', error);
-      throw error;
+    } catch (err: any) {
+      console.error('Failed to update category:', err);
+      notifyError(err.message || 'Failed to update category');
     } finally {
       setIsSubmitting(false);
     }
   };
 
-  const handleDeleteCategory = async () => {
-    if (!selectedCategory) return;
+  const handleDeleteCategory = async (id: number) => {
+    if (!confirm('Are you sure you want to delete this category? This action cannot be undone.')) {
+      return;
+    }
 
     setIsSubmitting(true);
     try {
-      await categoryService.deleteCategory(selectedCategory.id);
-      setIsDeleteModalOpen(false);
-      setSelectedCategory(null);
+      await categoryService.delete(id);
+      success('Category deleted successfully!');
       loadCategories();
-    } catch (error) {
-      console.error('Failed to delete category:', error);
+    } catch (err: any) {
+      console.error('Failed to delete category:', err);
+      notifyError(err.message || 'Failed to delete category');
     } finally {
       setIsSubmitting(false);
     }
   };
 
-  const openEditModal = (category: any) => {
+  const openEditForm = (category: Category) => {
     setSelectedCategory(category);
-    setIsEditModalOpen(true);
+    setFormData({
+      name: category.name,
+      color: category.color,
+    });
+    setIsEditFormOpen(true);
   };
 
-  const openDeleteModal = (id: number) => {
-    const category = categories.find((c) => c.id === id);
-    setSelectedCategory(category);
-    setIsDeleteModalOpen(true);
+  const closeForms = () => {
+    setIsAddFormOpen(false);
+    setIsEditFormOpen(false);
+    setSelectedCategory(null);
+    setFormData({ name: '', color: '#3b82f6' });
   };
+
+  const handleFormChange = (field: string, value: string) => {
+    setFormData(prev => ({ ...prev, [field]: value }));
+  };
+
+  if (isLoading) {
+    return (
+      <div className="categories-container">
+        <div className="loading-container">
+          <div className="spinner"></div>
+          <p>Loading categories...</p>
+        </div>
+      </div>
+    );
+  }
 
   return (
-    <div className="min-h-screen bg-gray-50">
+    <div className="categories-container">
       {/* Header */}
-      <header className="bg-white shadow-sm">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
-          <div className="flex items-center justify-between">
-            <div>
-              <h1 className="text-2xl font-bold text-gray-900">Categories</h1>
-              <p className="text-sm text-gray-500 mt-1">
-                Manage your expense categories
-              </p>
-            </div>
-            <div className="flex items-center space-x-3">
-              <Link to="/dashboard">
-                <Button variant="secondary">
-                  <svg
-                    className="h-5 w-5 mr-2"
-                    fill="none"
-                    stroke="currentColor"
-                    viewBox="0 0 24 24"
+      <div className="categories-header">
+        <div className="categories-header-content">
+          <div>
+            <h1>Categories</h1>
+            <p>Manage your expense categories</p>
+          </div>
+          <div className="categories-actions">
+            <Link to="/dashboard" className="btn-secondary">
+              ← Back to Dashboard
+            </Link>
+            <button
+              onClick={() => setIsAddFormOpen(true)}
+              className="btn-primary"
+            >
+              + Add Category
+            </button>
+          </div>
+        </div>
+      </div>
+
+      {/* Info Banner */}
+      <div className="info-banner">
+        <div className="info-content">
+          <div className="info-icon">ℹ️</div>
+          <div className="info-text">
+            <h3>About Categories</h3>
+            <p>
+              System categories are provided by default and cannot be modified.
+              You can create custom categories to better organize your expenses.
+            </p>
+          </div>
+        </div>
+      </div>
+
+      {/* Error State */}
+      {error && (
+        <div className="error-container">
+          <p>{error}</p>
+          <button onClick={loadCategories} className="btn-primary">
+            Retry
+          </button>
+        </div>
+      )}
+
+      {/* Categories Grid */}
+      <div className="categories-content">
+        {categories.length > 0 ? (
+          <div className="categories-grid">
+            {categories.map((category) => (
+              <div key={category.id} className="category-card">
+                <div className="category-header">
+                  <div 
+                    className="category-color-circle"
+                    style={{ backgroundColor: category.color }}
                   >
-                    <path
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                      strokeWidth={2}
-                      d="M10 19l-7-7m0 0l7-7m-7 7h18"
-                    />
-                  </svg>
-                  Back to Dashboard
-                </Button>
-              </Link>
-              <Button
-                variant="primary"
-                onClick={() => setIsAddModalOpen(true)}
-              >
-                <svg
-                  className="h-5 w-5 mr-2"
-                  fill="none"
-                  stroke="currentColor"
-                  viewBox="0 0 24 24"
-                >
-                  <path
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    strokeWidth={2}
-                    d="M12 4v16m8-8H4"
-                  />
-                </svg>
-                Add Category
-              </Button>
-            </div>
-          </div>
-        </div>
-      </header>
-
-      {/* Main Content */}
-      <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-        {/* Info Banner */}
-        <div className="bg-blue-50 border border-blue-200 rounded-lg p-4 mb-6">
-          <div className="flex">
-            <div className="flex-shrink-0">
-              <svg
-                className="h-5 w-5 text-blue-400"
-                fill="none"
-                stroke="currentColor"
-                viewBox="0 0 24 24"
-              >
-                <path
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  strokeWidth={2}
-                  d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"
-                />
-              </svg>
-            </div>
-            <div className="ml-3">
-              <h3 className="text-sm font-medium text-blue-800">About Categories</h3>
-              <div className="mt-2 text-sm text-blue-700">
-                <p>
-                  System categories are provided by default and cannot be modified.
-                  You can create custom categories to better organize your expenses.
-                </p>
+                    {category.name.charAt(0).toUpperCase()}
+                  </div>
+                  <div className="category-info">
+                    <h3 className="category-name">{category.name}</h3>
+                    <p className="category-color-code">{category.color}</p>
+                  </div>
+                </div>
+                
+                <div className="category-actions">
+                  {!category.is_system && (
+                    <>
+                      <button
+                        onClick={() => openEditForm(category)}
+                        className="btn-secondary btn-sm"
+                        title="Edit category"
+                      >
+                        ✏️ Edit
+                      </button>
+                      <button
+                        onClick={() => handleDeleteCategory(category.id)}
+                        className="btn-danger btn-sm"
+                        title="Delete category"
+                      >
+                        🗑️ Delete
+                      </button>
+                    </>
+                  )}
+                  {category.is_system && (
+                    <span className="system-badge">System Category</span>
+                  )}
+                </div>
               </div>
-            </div>
+            ))}
           </div>
-        </div>
-
-        {/* Error State */}
-        {error && (
-          <Card className="mb-6">
-            <div className="text-center py-4">
-              <p className="text-red-600">{error}</p>
-              <Button
-                variant="primary"
-                size="sm"
-                onClick={loadCategories}
-                className="mt-4"
-              >
-                Retry
-              </Button>
-            </div>
-          </Card>
+        ) : (
+          <div className="empty-state">
+            <div className="empty-icon">🏷️</div>
+            <h3>No categories found</h3>
+            <p>Create your first custom category to organize your expenses.</p>
+            <button
+              onClick={() => setIsAddFormOpen(true)}
+              className="btn-primary"
+            >
+              Create Your First Category
+            </button>
+          </div>
         )}
+      </div>
 
-        {/* Categories List */}
-        <CategoryList
-          categories={categories}
-          onEdit={openEditModal}
-          onDelete={openDeleteModal}
-          isLoading={isLoading}
-        />
-      </main>
-
-      {/* Add Category Modal */}
-      <Modal
-        isOpen={isAddModalOpen}
-        onClose={() => setIsAddModalOpen(false)}
-        title="Add New Category"
-      >
-        <CategoryForm
-          onSubmit={handleAddCategory}
-          onCancel={() => setIsAddModalOpen(false)}
-          isLoading={isSubmitting}
-        />
-      </Modal>
-
-      {/* Edit Category Modal */}
-      <Modal
-        isOpen={isEditModalOpen}
-        onClose={() => {
-          setIsEditModalOpen(false);
-          setSelectedCategory(null);
-        }}
-        title="Edit Category"
-      >
-        <CategoryForm
-          initialData={selectedCategory}
-          onSubmit={handleEditCategory}
-          onCancel={() => {
-            setIsEditModalOpen(false);
-            setSelectedCategory(null);
-          }}
-          isLoading={isSubmitting}
-        />
-      </Modal>
-
-      {/* Delete Confirmation Modal */}
-      <Modal
-        isOpen={isDeleteModalOpen}
-        onClose={() => {
-          setIsDeleteModalOpen(false);
-          setSelectedCategory(null);
-        }}
-        title="Delete Category"
-        size="sm"
-      >
-        <div className="space-y-4">
-          <p className="text-sm text-gray-500">
-            Are you sure you want to delete this category? This action cannot be undone.
-          </p>
-          {selectedCategory && (
-            <div className="bg-gray-50 rounded-lg p-4 flex items-center space-x-3">
-              <div
-                className="w-12 h-12 rounded-full flex items-center justify-center text-white font-semibold text-lg"
-                style={{ backgroundColor: selectedCategory.color }}
-              >
-                {selectedCategory.name.charAt(0).toUpperCase()}
-              </div>
-              <div>
-                <p className="text-sm font-medium text-gray-900">
-                  {selectedCategory.name}
-                </p>
-                <p className="text-xs text-gray-500">{selectedCategory.color}</p>
-              </div>
+      {/* Add Category Form */}
+      {isAddFormOpen && (
+        <div className="modal-overlay">
+          <div className="modal-content">
+            <div className="modal-header">
+              <h2>Add New Category</h2>
+              <button onClick={closeForms} className="modal-close">×</button>
             </div>
-          )}
-          <div className="bg-yellow-50 border border-yellow-200 rounded-lg p-3">
-            <div className="flex">
-              <div className="flex-shrink-0">
-                <svg
-                  className="h-5 w-5 text-yellow-400"
-                  fill="none"
-                  stroke="currentColor"
-                  viewBox="0 0 24 24"
-                >
-                  <path
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    strokeWidth={2}
-                    d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"
+            
+            <form onSubmit={handleAddCategory} className="category-form">
+              <div className="form-group">
+                <label htmlFor="category-name" className="form-label">
+                  Category Name <span className="required">*</span>
+                </label>
+                <input
+                  id="category-name"
+                  type="text"
+                  required
+                  className="input-field"
+                  placeholder="Enter category name"
+                  value={formData.name}
+                  onChange={(e) => handleFormChange('name', e.target.value)}
+                />
+              </div>
+
+              <div className="form-group">
+                <label htmlFor="category-color" className="form-label">
+                  Color <span className="required">*</span>
+                </label>
+                <div className="color-input-container">
+                  <input
+                    id="category-color"
+                    type="color"
+                    className="color-input"
+                    value={formData.color}
+                    onChange={(e) => handleFormChange('color', e.target.value)}
                   />
-                </svg>
+                  <input
+                    type="text"
+                    className="color-text-input"
+                    placeholder="#3b82f6"
+                    value={formData.color}
+                    onChange={(e) => handleFormChange('color', e.target.value)}
+                  />
+                </div>
               </div>
-              <div className="ml-3">
-                <p className="text-sm text-yellow-700">
-                  Expenses using this category will not be deleted, but the category will no longer be available for new expenses.
-                </p>
+
+              <div className="form-actions">
+                <button
+                  type="button"
+                  onClick={closeForms}
+                  className="btn-secondary"
+                  disabled={isSubmitting}
+                >
+                  Cancel
+                </button>
+                <button
+                  type="submit"
+                  className="btn-primary"
+                  disabled={isSubmitting}
+                >
+                  {isSubmitting ? 'Creating...' : 'Create Category'}
+                </button>
               </div>
-            </div>
-          </div>
-          <div className="flex items-center justify-end space-x-3 pt-4 border-t border-gray-200">
-            <Button
-              variant="secondary"
-              onClick={() => {
-                setIsDeleteModalOpen(false);
-                setSelectedCategory(null);
-              }}
-              disabled={isSubmitting}
-            >
-              Cancel
-            </Button>
-            <Button
-              variant="primary"
-              onClick={handleDeleteCategory}
-              isLoading={isSubmitting}
-              className="bg-red-600 hover:bg-red-700"
-            >
-              Delete
-            </Button>
+            </form>
           </div>
         </div>
-      </Modal>
+      )}
+
+      {/* Edit Category Form */}
+      {isEditFormOpen && selectedCategory && (
+        <div className="modal-overlay">
+          <div className="modal-content">
+            <div className="modal-header">
+              <h2>Edit Category</h2>
+              <button onClick={closeForms} className="modal-close">×</button>
+            </div>
+            
+            <form onSubmit={handleEditCategory} className="category-form">
+              <div className="form-group">
+                <label htmlFor="edit-category-name" className="form-label">
+                  Category Name <span className="required">*</span>
+                </label>
+                <input
+                  id="edit-category-name"
+                  type="text"
+                  required
+                  className="input-field"
+                  placeholder="Enter category name"
+                  value={formData.name}
+                  onChange={(e) => handleFormChange('name', e.target.value)}
+                />
+              </div>
+
+              <div className="form-group">
+                <label htmlFor="edit-category-color" className="form-label">
+                  Color <span className="required">*</span>
+                </label>
+                <div className="color-input-container">
+                  <input
+                    id="edit-category-color"
+                    type="color"
+                    className="color-input"
+                    value={formData.color}
+                    onChange={(e) => handleFormChange('color', e.target.value)}
+                  />
+                  <input
+                    type="text"
+                    className="color-text-input"
+                    placeholder="#3b82f6"
+                    value={formData.color}
+                    onChange={(e) => handleFormChange('color', e.target.value)}
+                  />
+                </div>
+              </div>
+
+              <div className="form-actions">
+                <button
+                  type="button"
+                  onClick={closeForms}
+                  className="btn-secondary"
+                  disabled={isSubmitting}
+                >
+                  Cancel
+                </button>
+                <button
+                  type="submit"
+                  className="btn-primary"
+                  disabled={isSubmitting}
+                >
+                  {isSubmitting ? 'Updating...' : 'Update Category'}
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
     </div>
   );
 }
